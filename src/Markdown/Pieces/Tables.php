@@ -61,7 +61,7 @@ class Tables implements MarkdownPieceInterface
             if (trim($line) === '') {
                 continue;
             }
-            $this->data[] = str_getcsv($line, $delimiter);
+            $this->data[] = str_getcsv($line, $delimiter, '"', '');
         }
 
         return $this;

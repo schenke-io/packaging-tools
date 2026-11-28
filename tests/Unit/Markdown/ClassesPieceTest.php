@@ -77,7 +77,6 @@ it('Classes piece can use all() to add classes', function () {
 
     $reflection = new ReflectionClass($classes);
     $property = $reflection->getProperty('buffer');
-    $property->setAccessible(true);
     $buffer = $property->getValue($classes);
 
     expect($buffer)->toContain(['type' => 'glob', 'value' => 'src/**/*.php']);

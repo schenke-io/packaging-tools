@@ -147,7 +147,6 @@ it('handles invalid badge type in match', function () {
     $badges = new Badges;
 
     $reflection = new \ReflectionProperty(Badges::class, 'badgeBuffer');
-    $reflection->setAccessible(true);
     $reflection->setValue($badges, [['type' => 'invalid', 'args' => []]]);
 
     $content = $badges->getContent($projectContext, 'resources/md');

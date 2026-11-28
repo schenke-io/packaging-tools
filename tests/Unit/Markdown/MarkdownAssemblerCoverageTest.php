@@ -27,7 +27,6 @@ it('adds comment when cover.png is missing in autoHeader', function () {
     // Check if the comment is in blocks
     $reflection = new ReflectionClass($mda);
     $property = $reflection->getProperty('blocks');
-    $property->setAccessible(true);
     $blocks = $property->getValue($mda);
 
     expect($blocks)->toContain('<!-- cover.png not found in markdown directory -->');

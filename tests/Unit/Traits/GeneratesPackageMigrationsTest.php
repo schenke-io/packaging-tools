@@ -35,7 +35,6 @@ class MockCommand extends Command
         };
         $reflection = new \ReflectionObject($instance);
         $method = $reflection->getMethod('isMigrationsGeneratorInstalled');
-        $method->setAccessible(true);
 
         return $method->invoke($instance);
     }
@@ -92,7 +91,6 @@ it('generates migrations with connection and tables from config', function () {
     $command->shouldAllowMockingProtectedMethods();
     $command->shouldReceive('traitIsMigrationsGeneratorInstalled')->andReturnTrue();
     $ref = new \ReflectionProperty(Command::class, 'output');
-    $ref->setAccessible(true);
     $ref->setValue($command, m::mock(OutputInterface::class));
 
     $command->shouldReceive('call')->with('migrate:generate', m::type('array'))->once()->andReturnUsing(function ($commandName, $args) {
@@ -119,7 +117,6 @@ it('generates migrations with connection only and uses model discovery', functio
     $command->shouldAllowMockingProtectedMethods();
     $command->shouldReceive('traitIsMigrationsGeneratorInstalled')->andReturnTrue();
     $ref = new \ReflectionProperty(Command::class, 'output');
-    $ref->setAccessible(true);
     $ref->setValue($command, m::mock(OutputInterface::class));
 
     // Mock model discovery
@@ -153,7 +150,6 @@ it('generates migrations with connection:* and uses model discovery', function (
     $command->shouldAllowMockingProtectedMethods();
     $command->shouldReceive('traitIsMigrationsGeneratorInstalled')->andReturnTrue();
     $ref = new \ReflectionProperty(Command::class, 'output');
-    $ref->setAccessible(true);
     $ref->setValue($command, m::mock(OutputInterface::class));
 
     // Mock model discovery
@@ -184,7 +180,6 @@ it('handles null config by using model discovery', function () {
     $command->shouldAllowMockingProtectedMethods();
     $command->shouldReceive('traitIsMigrationsGeneratorInstalled')->andReturnTrue();
     $ref = new \ReflectionProperty(Command::class, 'output');
-    $ref->setAccessible(true);
     $ref->setValue($command, m::mock(OutputInterface::class));
 
     $command->shouldReceive('call')->with('migrate:generate', m::type('array'))->once()->andReturnUsing(function ($commandName, $args) {

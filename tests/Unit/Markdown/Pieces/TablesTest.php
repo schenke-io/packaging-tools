@@ -31,7 +31,6 @@ test('fromCsvString adds data', function () {
     // We need to use getContent to see the data or use reflection
     $reflection = new ReflectionClass($tables);
     $property = $reflection->getProperty('data');
-    $property->setAccessible(true);
 
     expect($property->getValue($tables))->toBe([['A', 'B'], ['C', 'D']]);
 });

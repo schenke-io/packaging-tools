@@ -30,7 +30,6 @@ it('uses custom task name from constructor', function () {
     // use reflection to check protected property
     $ref = new ReflectionClass($def);
     $prop = $ref->getProperty('taskName');
-    $prop->setAccessible(true);
     expect($prop->getValue($def))->toBe('custom');
 });
 
@@ -56,7 +55,6 @@ it('derives kebab-case task name from a named class', function () {
     $def = new MyExampleTaskDefinition;
     $ref = new ReflectionClass($def);
     $prop = $ref->getProperty('taskName');
-    $prop->setAccessible(true);
     expect($prop->getValue($def))->toBe('my-example-task');
 });
 

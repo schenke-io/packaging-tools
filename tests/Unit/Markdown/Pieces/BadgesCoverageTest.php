@@ -23,7 +23,6 @@ it('skips manual badges when type is unknown', function () {
     // Inject unknown badge type into buffer via reflection
     $reflection = new \ReflectionClass($badges);
     $property = $reflection->getProperty('badgeBuffer');
-    $property->setAccessible(true);
     $property->setValue($badges, [['type' => 'unknown', 'args' => []]]);
 
     $content = $badges->getContent($projectContext, '');
@@ -35,7 +34,6 @@ it('does not add style for github.com urls', function () {
     $badges = new Badges;
     $reflection = new \ReflectionClass($badges);
     $method = $reflection->getMethod('addStyleToUrl');
-    $method->setAccessible(true);
 
     $url = 'https://github.com/user/repo/badge.svg';
     $result = $method->invoke($badges, $url, BadgeStyle::Flat);

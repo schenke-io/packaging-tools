@@ -205,6 +205,81 @@ it('can add skill overview', function () {
     expect($mda->skillOverview())->toBeInstanceOf(Skills::class);
 });
 
+it('supports the requested fluent chain from an attached Markdown piece', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json'));
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('allFiles')->with('/root/src')->andReturn([]);
+    $filesystem->shouldReceive('get')->with(Mockery::type('string'))->andReturnUsing(function ($path) {
+        return match (basename($path)) {
+            'composer.json' => json_encode(['name' => 'test/project']),
+            'header.md' => '# Header',
+            'usage.md' => '# Usage',
+            default => '',
+        };
+    });
+    $filesystem->shouldReceive('put')->once()->with('/root/README.md', Mockery::on(function ($content) {
+        return str_contains($content, '* [Header](#header)') &&
+            str_contains($content, '* [Usage](#usage)') &&
+            strpos($content, '# <a name="header"></a>Header') < strpos($content, '# <a name="usage"></a>Usage');
+    }));
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('docs', $projectContext);
+    ob_start();
+    try {
+        $assembler->addTableOfContents()
+            ->addMarkdown('header.md')
+            ->badges()
+            ->all()
+            ->addMarkdown('usage.md')
+            ->classes()
+            ->all()
+            ->writeMarkdown('README.md');
+    } finally {
+        ob_end_clean();
+    }
+
+    expect(true)->toBeTrue();
+});
+
+it('forwards each public assembler operation from an attached piece', function () {
+    $assembler = Mockery::mock(MarkdownAssembler::class);
+    $piece = new Classes($assembler);
+    $provider = Mockery::mock(MarkdownPieceInterface::class);
+    $provider->shouldReceive('getContent')->andReturn('content');
+    $assembler->shouldReceive('skipWrittenBy')->once()->andReturnSelf();
+    $assembler->shouldReceive('autoHeader')->once()->with('Title')->andReturnSelf();
+    $assembler->shouldReceive('addMarkdown')->once()->with('header.md')->andReturnSelf();
+    $assembler->shouldReceive('addTableOfContents')->once()->andReturnSelf();
+    $assembler->shouldReceive('addText')->once()->with('text')->andReturnSelf();
+    $assembler->shouldReceive('addContentProvider')->once()->with($provider)->andReturnSelf();
+    $assembler->shouldReceive('badges')->once()->andReturn(new Badges($assembler));
+    $assembler->shouldReceive('classes')->once()->andReturn(new Classes($assembler));
+    $assembler->shouldReceive('tables')->once()->andReturn(new Tables($assembler));
+    $assembler->shouldReceive('toc')->once()->andReturn(new TOC($assembler));
+    $assembler->shouldReceive('skills')->once()->andReturn(new Skills($assembler));
+    $assembler->shouldReceive('skillOverview')->once()->andReturn(new Skills($assembler));
+    $assembler->shouldReceive('image')->once()->with('alt', 'image.png', '')->andReturnSelf();
+    $assembler->shouldReceive('writeMarkdown')->once()->with('README.md');
+
+    expect($piece->skipWrittenBy())->toBe($assembler)
+        ->and($piece->autoHeader('Title'))->toBe($assembler)
+        ->and($piece->addMarkdown('header.md'))->toBe($assembler)
+        ->and($piece->addTableOfContents())->toBe($assembler)
+        ->and($piece->addText('text'))->toBe($assembler)
+        ->and($piece->addContentProvider($provider))->toBe($assembler)
+        ->and($piece->badges())->toBeInstanceOf(Badges::class)
+        ->and($piece->classes())->toBeInstanceOf(Classes::class)
+        ->and($piece->tables())->toBeInstanceOf(Tables::class)
+        ->and($piece->toc())->toBeInstanceOf(TOC::class)
+        ->and($piece->skills())->toBeInstanceOf(Skills::class)
+        ->and($piece->skillOverview())->toBeInstanceOf(Skills::class)
+        ->and($piece->image('alt', 'image.png'))->toBe($assembler);
+    $piece->writeMarkdown('README.md');
+});
+
 it('autoHeader handles missing cover.png', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project', 'description' => 'test desc']));

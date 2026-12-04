@@ -14,6 +14,8 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  */
 class Skills implements MarkdownPieceInterface
 {
+    use ForwardsToMarkdownAssembler;
+
     /**
      * @var array<int, string>
      */

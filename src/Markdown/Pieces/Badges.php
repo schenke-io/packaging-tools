@@ -32,6 +32,8 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  */
 class Badges implements MarkdownPieceInterface
 {
+    use ForwardsToMarkdownAssembler;
+
     /**
      * @var array<int, array{type: string, args: array<string, mixed>}>
      */

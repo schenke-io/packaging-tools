@@ -22,6 +22,8 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  */
 class TOC implements MarkdownPieceInterface
 {
+    use ForwardsToMarkdownAssembler;
+
     /**
      * @var array<int, string>
      */

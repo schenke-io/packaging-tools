@@ -28,6 +28,8 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  */
 class Tables implements MarkdownPieceInterface
 {
+    use ForwardsToMarkdownAssembler;
+
     protected const FILE_DELIMITER = [
         'csv' => ',',
         'tsv' => "\t",

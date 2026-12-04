@@ -31,6 +31,8 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  */
 class Classes implements MarkdownPieceInterface
 {
+    use ForwardsToMarkdownAssembler;
+
     /**
      * buffer for classes to document
      *
@@ -77,7 +79,9 @@ class Classes implements MarkdownPieceInterface
      */
     public function all(): self
     {
-        return $this->glob('src/**/*.php');
+        $this->buffer[] = ['type' => 'all', 'value' => 'src'];
+
+        return $this;
     }
 
     /**
@@ -102,6 +106,25 @@ class Classes implements MarkdownPieceInterface
                     $pattern = $projectContext->fullPath($item['value']);
                     foreach ($projectContext->filesystem->glob($pattern) as $file) {
                         $markdown[] = ClassReader::fromPath($file, $projectContext)
+                            ->getClassMarkdown($markdownSourceDir);
+                    }
+                    break;
+                case 'all':
+                    $directory = $projectContext->fullPath($item['value']);
+                    if (! $projectContext->filesystem->isDirectory($directory)) {
+                        break;
+                    }
+                    $paths = [];
+                    foreach ($projectContext->filesystem->allFiles($directory) as $file) {
+                        if ($file->isLink() || $file->getExtension() !== 'php') {
+                            continue;
+                        }
+                        $path = $file->getPathname();
+                        $paths[str_replace('\\', '/', $path)] = $path;
+                    }
+                    ksort($paths, SORT_STRING);
+                    foreach ($paths as $path) {
+                        $markdown[] = ClassReader::fromPath($path, $projectContext)
                             ->getClassMarkdown($markdownSourceDir);
                     }
                     break;

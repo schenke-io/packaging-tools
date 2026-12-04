@@ -183,7 +183,7 @@ EOM
 
     public function badges(): Pieces\Badges
     {
-        $piece = (new Pieces\Badges)->setIsPrivate($this->isPrivate);
+        $piece = (new Pieces\Badges($this))->setIsPrivate($this->isPrivate);
         $this->addContentProvider($piece);
 
         return $piece;
@@ -191,7 +191,7 @@ EOM
 
     public function classes(): Pieces\Classes
     {
-        $piece = new Pieces\Classes;
+        $piece = new Pieces\Classes($this);
         $this->addContentProvider($piece);
 
         return $piece;
@@ -199,15 +199,18 @@ EOM
 
     public function tables(): Pieces\Tables
     {
-        $piece = new Pieces\Tables;
+        $piece = new Pieces\Tables($this);
         $this->addContentProvider($piece);
 
         return $piece;
     }
 
+    /**
+     * @deprecated Use addTableOfContents() instead.
+     */
     public function toc(): Pieces\TOC
     {
-        $piece = new Pieces\TOC;
+        $piece = new Pieces\TOC($this);
         $this->addContentProvider($piece);
 
         return $piece;
@@ -215,7 +218,7 @@ EOM
 
     public function skills(): Pieces\Skills
     {
-        $piece = new Pieces\Skills;
+        $piece = new Pieces\Skills($this);
         $this->addContentProvider($piece);
 
         return $piece;
@@ -226,7 +229,7 @@ EOM
      */
     public function skillOverview(): Pieces\Skills
     {
-        $piece = (new Pieces\Skills)->all()->asOverview();
+        $piece = (new Pieces\Skills($this))->all()->asOverview();
         $this->addContentProvider($piece);
 
         return $piece;
@@ -252,7 +255,7 @@ EOM
             }
         }
         if (! $foundBadgeBlock && ! $this->autoHeaderUsed) {
-            $badgeContent = (new Pieces\Badges)
+            $badgeContent = (new Pieces\Badges($this))
                 ->setIsPrivate($this->isPrivate)
                 ->getContent($this->projectContext, $this->markdownSourceDir);
         }
@@ -329,7 +332,7 @@ EOM
             }
             // check for legacy TOC flag
             if ($block === self::TOC_FLAG) {
-                $toc = new Pieces\TOC;
+                $toc = new Pieces\TOC($this);
                 $toc->setBlocks($onlyStrings);
                 $block = $toc->getContent($this->projectContext, $this->markdownSourceDir);
             }
@@ -346,7 +349,7 @@ EOM
      */
     private function applyAnchors(array $resolvedBlocks): array
     {
-        $toc = new Pieces\TOC;
+        $toc = new Pieces\TOC($this);
         $inCodeBlock = false;
         foreach ($resolvedBlocks as &$block) {
             $lines = explode("\n", $block);

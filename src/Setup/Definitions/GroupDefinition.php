@@ -73,17 +73,9 @@ class GroupDefinition extends BaseDefinition
         $groupTasks = is_array($val) ? $val : $this->tasks;
 
         $return = [];
-        /*
-         * Iterate over tasks in the group and check if they are enabled in config.
-         */
         foreach ($groupTasks as $task) {
-            if (in_array($task, array_keys((array) $config->config))) {
-                if ($config->config->$task) {
-                    /*
-                     * Prefixing with @ tells composer to run another script.
-                     */
-                    $return[] = '@'.$task;
-                }
+            if ($config->config->$task ?? false) {
+                $return[] = '@'.$task;
             }
         }
 

@@ -37,6 +37,8 @@ class MarkdownAssembler
 
     protected readonly string $sourceText;
 
+    protected ?string $assetDirectory = null;
+
     /**
      * @var array<int,string|MarkdownPieceInterface>
      */
@@ -112,6 +114,16 @@ EOM
         return $this;
     }
 
+    /**
+     * Select a project-relative directory for the cover image and generated local badges.
+     */
+    public function useAssetDirectory(string $path): self
+    {
+        $this->assetDirectory = trim($path, '/') ?: '.';
+
+        return $this;
+    }
+
     public function autoHeader(?string $title = null): self
     {
         $this->autoHeaderUsed = true;
@@ -125,9 +137,9 @@ EOM
             $this->addText('> '.$composerJson['description']);
         }
 
-        $coverPath = 'cover.png';
-        if ($this->projectContext->filesystem->exists($this->projectContext->fullPath($this->markdownSourceDir.'/'.$coverPath))) {
-            $this->addText(sprintf('<img src="%s" alt="cover" />', $this->markdownSourceDir.'/'.$coverPath));
+        $coverPath = $this->getAssetDirectory().'/cover.png';
+        if ($this->projectContext->filesystem->exists($this->projectContext->fullPath($coverPath))) {
+            $this->addText(sprintf('<img src="%s" alt="cover" />', $coverPath));
         } else {
             $this->addText('<!-- cover.png not found in markdown directory -->');
         }
@@ -248,7 +260,7 @@ EOM
         $foundBadgeBlock = false;
         foreach ($this->blocks as $key => $block) {
             if ($block instanceof Pieces\Badges) {
-                $badgeContent = $block->getContent($this->projectContext, $this->markdownSourceDir);
+                $badgeContent = $block->getContent($this->projectContext, $this->markdownSourceDir, $this->getAssetDirectory());
                 $foundBadgeBlock = true;
                 unset($this->blocks[$key]);
                 break;
@@ -257,7 +269,7 @@ EOM
         if (! $foundBadgeBlock && ! $this->autoHeaderUsed) {
             $badgeContent = (new Pieces\Badges($this))
                 ->setIsPrivate($this->isPrivate)
-                ->getContent($this->projectContext, $this->markdownSourceDir);
+                ->getContent($this->projectContext, $this->markdownSourceDir, $this->getAssetDirectory());
         }
 
         return $badgeContent ? trim($badgeContent)."\n\n" : '';
@@ -287,9 +299,9 @@ EOM
             }
 
             // cover image
-            $coverPath = 'cover.png';
-            if ($this->projectContext->filesystem->exists($this->projectContext->fullPath($this->markdownSourceDir.'/'.$coverPath))) {
-                $content .= sprintf("![cover](%s)\n\n", $this->markdownSourceDir.'/'.$coverPath);
+            $coverPath = $this->getAssetDirectory().'/cover.png';
+            if ($this->projectContext->filesystem->exists($this->projectContext->fullPath($coverPath))) {
+                $content .= sprintf("![cover](%s)\n\n", $coverPath);
             }
         }
 
@@ -306,6 +318,8 @@ EOM
             if ($block instanceof MarkdownPieceInterface) {
                 if ($block instanceof Pieces\TOC) {
                     $resolvedBlocks[] = $block; // keep the object for now
+                } elseif ($block instanceof Pieces\Badges) {
+                    $resolvedBlocks[] = $block->getContent($this->projectContext, $this->markdownSourceDir, $this->getAssetDirectory());
                 } else {
                     $resolvedBlocks[] = $block->getContent($this->projectContext, $this->markdownSourceDir);
                 }
@@ -315,6 +329,11 @@ EOM
         }
 
         return $resolvedBlocks;
+    }
+
+    private function getAssetDirectory(): string
+    {
+        return $this->assetDirectory ?? $this->markdownSourceDir;
     }
 
     /**
@@ -344,14 +363,33 @@ EOM
     }
 
     /**
-     * @param  array<int, string>  $resolvedBlocks
-     * @return array<int, string>
+     * @param  array<int, string|Pieces\TOC>  $resolvedBlocks
+     * @return array<int, string|Pieces\TOC>
      */
     private function applyAnchors(array $resolvedBlocks): array
     {
         $toc = new Pieces\TOC($this);
+        $usedAnchors = [];
+        $inCodeBlock = false;
+        foreach ($resolvedBlocks as $block) {
+            if (! is_string($block)) {
+                continue;
+            }
+            foreach (explode("\n", $block) as $line) {
+                if (str_starts_with(trim($line), '```')) {
+                    $inCodeBlock = ! $inCodeBlock;
+                }
+                if (! $inCodeBlock && preg_match('/^#+\s+<a name="([^"]+)"><\/a>/', $line, $matches)) {
+                    $usedAnchors[$matches[1]] = true;
+                }
+            }
+        }
+
         $inCodeBlock = false;
         foreach ($resolvedBlocks as &$block) {
+            if (! is_string($block)) {
+                continue;
+            }
             $lines = explode("\n", $block);
             foreach ($lines as &$line) {
                 if (str_starts_with(trim($line), '```')) {
@@ -361,7 +399,14 @@ EOM
                     $level = $matches[1];
                     $text = $matches[2];
                     if (! str_starts_with($text, '<a name="')) {
-                        $slug = $toc->makeLink($text);
+                        $baseSlug = $toc->makeLink($text);
+                        $slug = $baseSlug;
+                        $suffix = 2;
+                        while (isset($usedAnchors[$slug])) {
+                            $slug = $baseSlug.'-'.$suffix;
+                            $suffix++;
+                        }
+                        $usedAnchors[$slug] = true;
                         $line = sprintf('%s <a name="%s"></a>%s', $level, $slug, $text);
                     }
                 }
@@ -385,9 +430,9 @@ EOM
 
         $resolvedBlocks = $this->resolveBlocks();
 
-        $resolvedBlocks = $this->applyTOC($resolvedBlocks);
-
         $resolvedBlocks = $this->applyAnchors($resolvedBlocks);
+
+        $resolvedBlocks = $this->applyTOC($resolvedBlocks);
 
         // 3. Assemble final content
         foreach ($resolvedBlocks as $block) {

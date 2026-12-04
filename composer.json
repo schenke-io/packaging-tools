@@ -6,7 +6,7 @@
     "schenke-io"
   ],
   "homepage": "https://github.com/schenke-io/packaging-tools",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "authors": [
     {
       "name": "K.-U. Schenke"
@@ -51,7 +51,10 @@
     }
   },
   "suggest": {
-    "kitloong/laravel-migrations-generator": "Required for generating migrations from an existing database."
+    "kitloong/laravel-migrations-generator": "Required for generating migrations from an existing database.",
+    "spatie/laravel-db-snapshots": "Recommended replacement for the deprecated sql-cache / LoadsSeededSql speed seeding.",
+    "spatie/pest-plugin-route-testing": "Smoke-test all GET routes (incl. Folio pages) in one test.",
+    "pestphp/pest-plugin-browser": "Browser smoke tests (assertNoSmoke) for JS-heavy pages."
   },
   "scripts": {
     "pack-to": "SchenkeIo\\PackagingTools\\Setup::handle",
@@ -73,15 +76,7 @@
       "@coverage",
       "@markdown"
     ],
-    "sql-cache": [
-      "SchenkeIo\\PackagingTools\\Setup\\SqlCache::dump"
-    ],
-    "badges": [
-      "SchenkeIo\\PackagingTools\\Setup\\Config::doConfiguration(null, [\"badges\"])"
-    ],
-    "speed": [
-      "SchenkeIo\\PackagingTools\\Setup\\SqlCache::dump"
-    ]
+    "badges": "SchenkeIo\\PackagingTools\\Workbench\\MakeMarkdown::runBadges"
   },
   "config": {
     "sort-packages": true,

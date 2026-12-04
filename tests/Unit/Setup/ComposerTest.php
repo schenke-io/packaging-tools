@@ -30,19 +30,21 @@ it('can save composer.json', function () {
     $composer->save();
 });
 
-it('preserves consumer-defined add scripts when saving composer.json', function () {
+it('preserves consumer-defined scripts when saving composer.json', function () {
     $customAdd = ['@php artisan custom:script'];
+    $customMigrations = ['@php artisan package:migrations'];
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('exists')->andReturn(true);
     $filesystem->shouldReceive('isDirectory')->andReturn(true);
     $filesystem->shouldReceive('get')->andReturn(json_encode([
         'name' => 'test/project',
-        'scripts' => ['add' => $customAdd],
+        'scripts' => ['add' => $customAdd, 'migrations' => $customMigrations],
     ]));
-    $filesystem->shouldReceive('put')->once()->with('/root/composer.json', Mockery::on(function ($content) use ($customAdd) {
+    $filesystem->shouldReceive('put')->once()->with('/root/composer.json', Mockery::on(function ($content) use ($customAdd, $customMigrations) {
         $composer = json_decode($content, true);
 
-        return ($composer['scripts']['add'] ?? null) === $customAdd;
+        return ($composer['scripts']['add'] ?? null) === $customAdd
+            && ($composer['scripts']['migrations'] ?? null) === $customMigrations;
     }));
 
     $projectContext = new ProjectContext($filesystem, '/root');
@@ -50,7 +52,8 @@ it('preserves consumer-defined add scripts when saving composer.json', function 
     $composer->composer['scripts']['test'] = 'vendor/bin/pest';
     $composer->save();
 
-    expect($composer->composer['scripts']['add'])->toBe($customAdd);
+    expect($composer->composer['scripts']['add'])->toBe($customAdd)
+        ->and($composer->composer['scripts']['migrations'])->toBe($customMigrations);
 });
 
 it('can find packages', function () {
@@ -75,7 +78,23 @@ it('can find packages', function () {
         ->and(Composer::packageFound('pestphp/pest', null, $projectContext))->toBeTrue()
         ->and(Composer::packageFound('not/found', null, $projectContext))->toBeFalse()
         ->and(Composer::packageFound('php', 'require', $projectContext))->toBeTrue()
-        ->and(Composer::packageFound('php', 'require-dev', $projectContext))->toBeFalse();
+        ->and(Composer::packageFound('php', 'require-dev', $projectContext))->toBeFalse()
+        ->and(Composer::packageFound('pestphp/pest', 'require-dev', $projectContext))->toBeTrue()
+        ->and(Composer::packageFound('pestphp/pest', 'require', $projectContext))->toBeFalse();
+});
+
+it('uses mutable instance composer data for instance package lookups', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project', 'require' => []]));
+
+    $projectContext = new ProjectContext($filesystem);
+    $composer = new Composer($projectContext);
+    $composer->composer['require']['example/package'] = '^1.0';
+
+    expect($composer->hasPackage('example/package'))->toBeTrue()
+        ->and(Composer::packageFound('example/package', null, $projectContext))->toBeFalse();
 });
 
 it('detects tools from composer.json', function () {

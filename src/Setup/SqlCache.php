@@ -24,6 +24,8 @@ use SchenkeIo\PackagingTools\Enums\SetupMessages;
  * ```php
  * SqlCache::dump();
  * ```
+ *
+ * @deprecated Use spatie/laravel-db-snapshots instead; will be removed in v0.6.0.
  */
 class SqlCache
 {
@@ -32,6 +34,8 @@ class SqlCache
      *
      * @param  mixed  $event  Optional event from composer or other caller
      * @param  ProjectContext|null  $projectContext  Optional project context
+     *
+     * @deprecated Use spatie/laravel-db-snapshots instead; will be removed in v0.6.0.
      */
     public static function dump(mixed $event = null, ?ProjectContext $projectContext = null): void
     {
@@ -43,6 +47,8 @@ class SqlCache
         if ($sqlCacheConfig === null || $sqlCacheConfig === false) {
             return;
         }
+
+        Config::output(SetupMessages::sqlCacheDeprecated);
 
         $sqlPath = is_string($sqlCacheConfig) ? $sqlCacheConfig : 'tests/Data/seeded.sql';
 
@@ -61,6 +67,8 @@ class SqlCache
         }
 
         if (! $dbPath) {
+            Config::output(SetupMessages::sqlCacheNoDatabase, implode(', ', array_filter($dbPathCandidates)));
+
             return;
         }
 
@@ -75,6 +83,8 @@ class SqlCache
         $command = sprintf('sqlite3 %s .dump > %s', escapeshellarg($fullDbPath), escapeshellarg($fullSqlPath));
         if ($projectContext->runProcess($command)) {
             Config::output(SetupMessages::sqlCacheDumped, $sqlPath);
+        } else {
+            Config::output(SetupMessages::commandFailed, $command);
         }
     }
 }

@@ -7,6 +7,23 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
 use SchenkeIo\PackagingTools\Tests\Unit\Markdown\Dummy;
 use SchenkeIo\PackagingTools\Tests\Unit\Markdown\NoDocDummy;
 
+trait ClassReaderCoverageTrait
+{
+    public function traitMethod() {}
+}
+
+class ClassReaderCoverageParent
+{
+    public function parentMethod() {}
+}
+
+class ClassReaderCoverageChild extends ClassReaderCoverageParent
+{
+    use ClassReaderCoverageTrait;
+
+    public function childMethod() {}
+}
+
 it('can get class from filename', function () {
     // relativ path to root
     $filename = 'tests/Unit/Markdown/Dummy.php';
@@ -83,4 +100,18 @@ it('handles classes with short namespace', function () {
     $classReader = ClassReader::fromClass('Short\Name');
     $markdown = $classReader->getClassMarkdown('docs');
     expect($markdown)->toContain('### Name');
+});
+
+it('excludes inherited parent methods from class data', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $projectContext = new ProjectContext($filesystem);
+
+    $data = (new ClassReader(ClassReaderCoverageChild::class, $projectContext))
+        ->getClassDataFromClass(ClassReaderCoverageChild::class);
+
+    expect($data['methods'])->toHaveKey('childMethod')
+        ->and($data['methods'])->not->toHaveKey('parentMethod');
 });

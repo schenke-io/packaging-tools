@@ -66,7 +66,7 @@ it('LicenseDriver returns n/a and grey', function () {
         ->and($color)->toBe('grey')
         ->and($driver->getSubject())->toBe('License')
         ->and($driver->getUrl($this->projectContext, ''))->toContain('vendor/package')
-        ->and($driver->getLinkUrl($this->projectContext, ''))->toContain('vendor/package')
+        ->and($driver->getLinkUrl($this->projectContext, ''))->toBe('https://github.com/vendor/package/blob/main/LICENSE')
         ->and($driver->detectPath($this->projectContext))->toBe('composer.json');
 });
 
@@ -76,6 +76,29 @@ it('LicenseDriver returns null URL when unknown', function () {
     expect($driver->getUrl($this->projectContext, ''))->toBeNull()
         ->and($driver->getLinkUrl($this->projectContext, ''))->toBeNull();
 });
+
+it('LicenseDriver links to an existing license file', function (array $existingFiles, ?string $expectedFile) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->with('/project')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn (string $path): bool => $path === '/project/composer.json'
+        || in_array(substr($path, strlen('/project/')), $existingFiles, true));
+    $filesystem->shouldReceive('get')->with('/project/composer.json')->andReturn(json_encode([
+        'name' => 'vendor/package',
+        'type' => 'library',
+    ], JSON_THROW_ON_ERROR));
+
+    $projectContext = new ProjectContext($filesystem, '/project');
+    $driver = new LicenseDriver;
+    $expectedUrl = $expectedFile === null
+        ? null
+        : sprintf('https://github.com/vendor/package/blob/main/%s', $expectedFile);
+
+    expect($driver->getLinkUrl($projectContext, ''))->toBe($expectedUrl);
+})->with([
+    'prefers LICENSE when both files exist' => [['LICENSE', 'LICENSE.md'], 'LICENSE'],
+    'falls back to LICENSE.md' => [['LICENSE.md'], 'LICENSE.md'],
+    'returns null when no license file exists' => [[], null],
+]);
 
 it('GitHubTestDriver does not fetch data and returns defaults', function () {
     $driver = new GitHubTestDriver;

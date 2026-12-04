@@ -3,7 +3,7 @@ name: packaging-tools-setup
 type: Agent Skill
 title: packaging-tools-setup
 description: Install, configure, and run packaging tools via composer scripts
-timestamp: 2026-06-29
+timestamp: 2026-12-04
 ---
 
 # Setup
@@ -17,7 +17,7 @@ Use when installing the package for the first time, updating the configuration, 
 ## Installation
 
 ```bash
-composer require schenke-io/packaging-tools
+composer require --dev schenke-io/packaging-tools
 ```
 
 Add the setup script to `composer.json`:
@@ -25,7 +25,7 @@ Add the setup script to `composer.json`:
 ```json
 {
     "scripts": {
-        "setup": "SchenkeIo\\PackagingTools\\Setup::handle"
+        "pack-to": "SchenkeIo\\PackagingTools\\Setup::handle"
     }
 }
 ```
@@ -77,7 +77,7 @@ customTasks: {}
 | `test` | `string` | Test runner: `pest`, `phpunit`, or `''` to disable |
 | `quick` | `array` | Task group for fast iteration (default: pint, test, markdown) |
 | `release` | `array` | Task group for pre-release checks |
-| `sql-cache` | `bool\|string\|null` | Dump SQLite DB to SQL file; `true` = `tests/Data/seeded.sql` |
+| `sql-cache` | `bool\|string\|null` | **Deprecated** — dump SQLite DB to SQL file; `true` = `tests/Data/seeded.sql`; use spatie/laravel-db-snapshots instead |
 | `customTasks` | `array` | Map of custom task names to shell commands or class names |
 
 ## Custom tasks

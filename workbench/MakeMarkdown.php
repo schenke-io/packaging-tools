@@ -17,10 +17,17 @@ use SchenkeIo\PackagingTools\Setup\TaskRegistry;
 
 class MakeMarkdown
 {
+    public static function runBadges(mixed $event = null): void
+    {
+        $projectContext = $event instanceof ProjectContext ? $event : null;
+        MakeBadge::auto($projectContext, '.github/readme');
+    }
+
     public static function run(mixed $event = null): void
     {
         try {
             $markdownAssembler = new MarkdownAssembler('workbench/resources/md');
+            $markdownAssembler->useAssetDirectory('.github/readme');
             $markdownAssembler->autoHeader('Packaging Tools');
 
             $markdownAssembler->addMarkdown('header.md');
@@ -45,7 +52,7 @@ class MakeMarkdown
 
             $markdownAssembler->writeMarkdown('README.md');
 
-            MakeBadge::auto();
+            MakeBadge::auto(null, '.github/readme');
 
             echo "Markdown and badge generation completed successfully.\n";
         } catch (Exception $e) {

@@ -22,7 +22,13 @@ Generate all auto-detected badges at once:
 composer pack-to badges
 ```
 
-This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files to `resources/md/svg/` (or `workbench/resources/md/svg/`).
+This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files under the selected asset directory's `svg/`. Without an override, it retains the existing Markdown source directory behavior. The package's `composer badges` command uses `.github/readme/`; consumer-level `composer pack-to badges` keeps its default source directory.
+
+Select a project-relative directory when generating badges separately:
+
+```php
+MakeBadge::auto(assetDirectory: '.github/readme');
+```
 
 ## Auto-detected badge types
 

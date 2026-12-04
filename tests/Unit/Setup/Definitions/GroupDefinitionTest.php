@@ -53,6 +53,14 @@ it('can return the commands', function () {
     expect($commands)->not->toContain('@test');
 });
 
+it('omits missing and falsey tasks while retaining enabled references', function () {
+    $groupDefinition = new GroupDefinition(['pint', 'test', 'analyse', 'coverage']);
+    $config = new Config(['pint' => true, 'test' => '', 'analyse' => false]);
+    unset($config->config->coverage);
+
+    expect($groupDefinition->commands($config))->toBe(['@pint']);
+});
+
 it('returns empty array when the group is empty in config', function () {
     $tasks = ['pint', 'test'];
     $groupDefinition = new GroupDefinition($tasks);

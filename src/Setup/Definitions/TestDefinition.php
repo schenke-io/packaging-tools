@@ -55,8 +55,6 @@ class TestDefinition extends BaseDefinition
             'phpunit' => Requirements::dev('phpunit/phpunit'),
             default => new Requirements,
         };
-        if ($config->config->test !== '') {
-        }
 
         return $requirements;
     }

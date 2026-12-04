@@ -43,6 +43,21 @@ it('can generate a table of contents from blocks', function () {
     );
 });
 
+it('uses explicit heading anchors in table of contents links', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/test']));
+    $projectContext = new ProjectContext($filesystem);
+
+    $toc = new TOC;
+    $toc->setBlocks(['# <a name="custom-anchor"></a>Heading']);
+
+    expect($toc->getContent($projectContext, 'resources/md'))->toBe(
+        "* [Heading](#custom-anchor)\n"
+    );
+});
+
 it('returns empty string when no blocks are provided', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('isDirectory')->andReturn(true);

@@ -1,9 +1,9 @@
-[![Coverage](workbench/resources/md/svg/coverage.svg)](workbench/resources/md/svg/coverage.svg)
-[![PHPStan](workbench/resources/md/svg/phpstan.svg)](workbench/resources/md/svg/phpstan.svg)
+[![Coverage](.github/readme/svg/coverage.svg)](.github/readme/svg/coverage.svg)
+[![PHPStan](.github/readme/svg/phpstan.svg)](.github/readme/svg/phpstan.svg)
 [![Version](https://img.shields.io/packagist/v/schenke-io/packaging-tools?style=flat)](https://packagist.org/packages/schenke-io/packaging-tools)
 [![Downloads](https://img.shields.io/packagist/dt/schenke-io/packaging-tools?style=flat)](https://packagist.org/packages/schenke-io/packaging-tools)
 [![Tests](https://github.com/schenke-io/packaging-tools/actions/workflows/run-tests.yml/badge.svg)](https://github.com/schenke-io/packaging-tools/actions/workflows/run-tests.yml)
-[![License](https://img.shields.io/github/license/schenke-io/packaging-tools?style=flat)](https://github.com/schenke-io/packaging-tools/blob/main/LICENSE.md)
+[![License](https://img.shields.io/github/license/schenke-io/packaging-tools?style=flat)](https://github.com/schenke-io/packaging-tools/blob/main/LICENSE)
 [![PHP](https://img.shields.io/packagist/php-v/schenke-io/packaging-tools?style=flat)](https://packagist.org/packages/schenke-io/packaging-tools)
 
 <!--
@@ -23,7 +23,7 @@
 
 > Tools to simplify publishing github packages
 
-<img src="workbench/resources/md/cover.png" alt="cover" />
+<img src=".github/readme/cover.png" alt="cover" />
 
 This package is a collection of tools to simplify package and project development.
 
@@ -31,7 +31,7 @@ The main elements are:
 - **Markdown:** Assemble the `README.md` file from small Markdown files, class comments, and other sources.
 - **Badge:** Create custom badges or generate them from existing files.
 - **Setup:** Read the `.packaging-tools.neon` configuration file and modify scripts in `composer.json`.
-- **Boost Skills & Guidelines:** This package supports the [Laravel Boost](https://laravel.com/docs/12.x/boost) standard for AI-ready packages.
+- **Boost Skills & Guidelines:** This package supports the [Laravel Boost](https://laravel.com/docs/13.x/boost) standard for AI-ready packages.
 
 ### <a name="skill-based-documentation"></a>Skill-based documentation
 
@@ -41,21 +41,21 @@ By using these skills, the package ensures that both human developers and AI ass
 
 * [Packaging Tools](#packaging-tools)
     * [Skill-based documentation](#skill-based-documentation)
-* [Packaging Tools](#packaging-tools)
+* [Packaging Tools](#packaging-tools-2)
   * [Purpose](#purpose)
   * [When to Use](#when-to-use)
   * [Sub-skills](#sub-skills)
 * [Badges](#badges)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
+  * [Purpose](#purpose-2)
+  * [When to Use](#when-to-use-2)
   * [Quick start](#quick-start)
   * [Auto-detected badge types](#auto-detected-badge-types)
   * [PHP API](#php-api)
   * [Badge styles](#badge-styles)
   * [Forge badge (requires explicit parameters)](#forge-badge-requires-explicit-parameters)
 * [AI Guidelines and Skills for Boost](#ai-guidelines-and-skills-for-boost)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
+  * [Purpose](#purpose-3)
+  * [When to Use](#when-to-use-3)
   * [AI Guidelines](#ai-guidelines)
       * [Example `core.blade.php`](#example-core-blade-php)
   * [AI Skills](#ai-skills)
@@ -63,16 +63,16 @@ By using these skills, the package ensures that both human developers and AI ass
       * [Example `SKILL.md`](#example-skill-md)
   * [Including skills in Markdown assembly](#including-skills-in-markdown-assembly)
 * [Database Migrations](#database-migrations)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
-  * [Quick start](#quick-start)
+  * [Purpose](#purpose-4)
+  * [When to Use](#when-to-use-4)
+  * [Quick start](#quick-start-2)
   * [Configuration (`.packaging-tools.neon`)](#configuration-packaging-tools-neon)
   * [Process](#process)
   * [Workbench support](#workbench-support)
   * [Using the trait in an Artisan command](#using-the-trait-in-an-artisan-command)
 * [Markdown Assembler](#markdown-assembler)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
+  * [Purpose](#purpose-5)
+  * [When to Use](#when-to-use-5)
   * [Script location](#script-location)
   * [Minimal example](#minimal-example)
   * [Assembler methods](#assembler-methods)
@@ -82,8 +82,8 @@ By using these skills, the package ensures that both human developers and AI ass
   * [Skills: `skills()`](#skills-skills)
   * [Table of Contents](#table-of-contents)
 * [Setup](#setup)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
+  * [Purpose](#purpose-6)
+  * [When to Use](#when-to-use-6)
   * [Installation](#installation)
   * [Commands](#commands)
   * [Configuration file: `.packaging-tools.neon`](#configuration-file-packaging-tools-neon)
@@ -91,21 +91,23 @@ By using these skills, the package ensures that both human developers and AI ass
   * [Custom tasks](#custom-tasks)
   * [Concept](#concept)
 * [Skill Design and Specification](#skill-design-and-specification)
-  * [Purpose](#purpose)
+  * [Purpose](#purpose-7)
   * [Agent Skills Specification (agentskills.io)](#agent-skills-specification-agentskills-io)
     * [Directory Structure](#directory-structure)
     * [Progressive Disclosure](#progressive-disclosure)
-  * [Open Knowledge Format (OKF)](#open-knowledge-format-okf)
+  * [Open Knowledge Format (OKF)](#open-knowledge-format-okf-2)
     * [Core Concepts](#core-concepts)
     * [Synthesis Rule (Centralized Synthesis)](#synthesis-rule-centralized-synthesis)
   * [Design Best Practices](#design-best-practices)
 * [Speed Seeding](#speed-seeding)
-  * [Purpose](#purpose)
-  * [When to Use](#when-to-use)
+  * [Purpose](#purpose-8)
+  * [When to Use](#when-to-use-7)
   * [How it works](#how-it-works)
   * [Usage](#usage)
   * [Generating the SQL dump](#generating-the-sql-dump)
   * [Important](#important)
+  * [Migrating to spatie/laravel-db-snapshots](#migrating-to-spatie-laravel-db-snapshots)
+  * [Works well with](#works-well-with)
     * [MarkdownAssembler](#markdownassembler)
       * [How to assemble a markdown](#how-to-assemble-a-markdown)
         * [Bootstrapping](#bootstrapping)
@@ -121,10 +123,10 @@ By using these skills, the package ensures that both human developers and AI ass
 |--------------------------------------------------------------------|----------------------------------------------|
 | [packaging-tools](resources/boost/skills/packaging-tools/SKILL.md) | Tools to simplify publishing github packages |
 
-# <a name="packaging-tools"></a>Packaging Tools
+# <a name="packaging-tools-2"></a>Packaging Tools
 
 ## <a name="purpose"></a>Purpose
-This skill provides a set of tools to simplify publishing GitHub packages, including badge generation, AI guidelines, migration management, markdown assembly, setup, and speed seeding.
+This skill provides a set of tools to simplify publishing GitHub packages, including badge generation, AI guidelines, migration management, markdown assembly, setup, and speed seeding (deprecated).
 
 ## <a name="when-to-use"></a>When to Use
 Use when developing Laravel packages and wanting to automate documentation, badges, migrations, or testing setup.
@@ -139,15 +141,15 @@ Use when developing Laravel packages and wanting to automate documentation, badg
 | [packaging-tools-markdown-assembly](sub-skills/packaging-tools-markdown-assembly.md) | Assemble modular documentation and class references into a README |
 | [packaging-tools-setup](sub-skills/packaging-tools-setup.md) | Install, configure, and run packaging tools via composer scripts |
 | [packaging-tools-skill-design](sub-skills/packaging-tools-skill-design.md) | Detailed explanation of how agent skills are designed based on the Agent Skills and OKF specifications |
-| [packaging-tools-speed-seeding](sub-skills/packaging-tools-speed-seeding.md) | Speed up tests by loading a pre-generated SQL dump instead of running migrations |
+| [packaging-tools-speed-seeding](sub-skills/packaging-tools-speed-seeding.md) | (deprecated) Speed up tests by loading a pre-generated SQL dump instead of running migrations |
 
 
 # <a name="badges"></a>Badges
 
-## <a name="purpose"></a>Purpose
+## <a name="purpose-2"></a>Purpose
 Generate SVG badges for project metrics including coverage, PHP version, and more.
 
-## <a name="when-to-use"></a>When to Use
+## <a name="when-to-use-2"></a>When to Use
 Use when you need to generate or update SVG badge files for a project's README, or when adding badge configuration to a Markdown assembler script.
 
 ## <a name="quick-start"></a>Quick start
@@ -158,7 +160,13 @@ Generate all auto-detected badges at once:
 composer pack-to badges
 ```
 
-This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files to `resources/md/svg/` (or `workbench/resources/md/svg/`).
+This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files under the selected asset directory's `svg/`. Without an override, it retains the existing Markdown source directory behavior. The package's `composer badges` command uses `.github/readme/`; consumer-level `composer pack-to badges` keeps its default source directory.
+
+Select a project-relative directory when generating badges separately:
+
+```php
+MakeBadge::auto(assetDirectory: '.github/readme');
+```
 
 ## <a name="auto-detected-badge-types"></a>Auto-detected badge types
 
@@ -226,10 +234,10 @@ $assembler->badges()->forge(
 
 # <a name="ai-guidelines-and-skills-for-boost"></a>AI Guidelines and Skills for Boost
 
-## <a name="purpose"></a>Purpose
+## <a name="purpose-3"></a>Purpose
 Provide a standardized way to write AI guidelines and skills so they can be automatically loaded by Boost-compatible projects and integrated into package documentation.
 
-## <a name="when-to-use"></a>When to Use
+## <a name="when-to-use-3"></a>When to Use
 Use when creating or updating AI guidelines (`core.blade.php`) or skill files (`SKILL.md`) for a Laravel package so that Boost-compatible projects can load them automatically.
 
 ## <a name="ai-guidelines"></a>AI Guidelines
@@ -328,21 +336,21 @@ $assembler->skillOverview();
 
 # <a name="database-migrations"></a>Database Migrations
 
-## <a name="purpose"></a>Purpose
-Maintain package migration files in sync with a live development database using a database-first workflow.
+## <a name="purpose-4"></a>Purpose
+Understand the package's migration-script behavior and the separate trait-based migration workflow.
 
-## <a name="when-to-use"></a>When to Use
-Use when you want to keep your package's migration files in sync with a development database. This is a "database-first" workflow: you modify the database manually, then regenerate the migrations from it.
+## <a name="when-to-use-4"></a>When to Use
+Use when reviewing migration configuration or when choosing whether to invoke the separate trait-based generation path. The generated Composer migration script is intentionally fail-closed.
 
-Requires `kitloong/laravel-migrations-generator` to be installed (not included by default).
+The trait-based generation path requires `kitloong/laravel-migrations-generator` to be installed (not included by default). The generated Composer script does not invoke that package.
 
-## <a name="quick-start"></a>Quick start
+## <a name="quick-start-2"></a>Quick start
 
 ```bash
 composer migrations
 ```
 
-This runs the full migration regeneration cycle: deletes old migrations, generates new ones from the configured database connection, then cleans environment-specific connection calls from the files.
+When migrations are enabled, the generated `composer migrations` script exits with an error explaining that Composer-script migration generation is unsupported. It does not run Artisan, generate migrations, or delete existing migration files. Resolve migration changes manually after reviewing the project's migration state.
 
 ## <a name="configuration-packaging-tools-neon"></a>Configuration (`.packaging-tools.neon`)
 
@@ -350,29 +358,22 @@ This runs the full migration regeneration cycle: deletes old migrations, generat
 migrations: mysql:*
 ```
 
-Format: `connection:tables` — use `*` to auto-detect tables from your Eloquent models.
+Format: `connection:tables` — `*` selects automatic table detection for the separate trait-based path. Any non-null value enables the generated Composer script's explicit failure.
 
 Examples:
-- `mysql:*` — use `mysql` connection, detect tables from models
-- `sqlite:users,posts` — use `sqlite` connection, only those tables
-- `null` — disable migration generation
+- `mysql:*` — enable the fail-closed Composer script; the trait path uses the `mysql` connection and detects tables
+- `sqlite:users,posts` — enable the fail-closed Composer script; the trait path uses only those tables
+- `null` — disable the generated Composer script
 
 ## <a name="process"></a>Process
 
-1. Checks that `kitloong/laravel-migrations-generator` is installed. If missing, it outputs an error message with installation instructions.
-2. Reads the connection and table list from `.packaging-tools.neon`.
-3. If `*` is used, scans for Eloquent models in (in priority order):
-   - `workbench/app/Models`
-   - `app/Models`
-   - `src/Models`
-4. Cleans the migrations folder.
-5. Runs `migrate:generate` with `--skip-log --default-index-names --date=2020-10-10`.
-6. Strips environment-specific `connection()` calls from generated files.
-7. Sets generated files to read-only (mode 444) to prevent manual edits.
+1. If `migrations` is `null`, the generated Composer script is disabled.
+2. If migrations are enabled, the generated Composer script writes an error to standard error and exits nonzero before invoking Artisan or the migration cleaner.
+3. Existing consumer-defined `migrations` scripts are not replaced automatically. Resolve any reported script discrepancy manually.
 
 ## <a name="workbench-support"></a>Workbench support
 
-If `workbench/database/migrations` exists, it is used as the migration output path instead of `database/migrations`.
+For trait-based generation, if `workbench/database/migrations` exists, it is used as the output path instead of `database/migrations`. The separate `GeneratesPackageMigrations` trait can still be used inside an Artisan command; unlike the generated Composer script, it clears the configured migration directory before calling the generator and cleaning generated files. Review and back up those migrations before using the trait.
 
 ## <a name="using-the-trait-in-an-artisan-command"></a>Using the trait in an Artisan command
 
@@ -391,22 +392,19 @@ class MyMigrationCommand extends Command
 }
 ```
 
-The trait must be used inside a class that extends `Illuminate\Console\Command` (it calls `$this->call()`). It reads `.packaging-tools.neon` automatically and performs the same steps as `composer migrations`.
+The trait must be used inside a class that extends `Illuminate\Console\Command` (it calls `$this->call()`). It reads `.packaging-tools.neon` automatically and performs its own generation process, which clears the configured migration directory before generation; it is not the generated `composer migrations` script.
 
 # <a name="markdown-assembler"></a>Markdown Assembler
 
-## <a name="purpose"></a>Purpose
+## <a name="purpose-5"></a>Purpose
 Assemble modular documentation, class references, badges, and tables into a single README file.
 
-## <a name="when-to-use"></a>When to Use
+## <a name="when-to-use-5"></a>When to Use
 Use when building or editing the script that generates `README.md` from modular source files. The assembler compiles badges, markdown partials, class docs, tables, and a table of contents into a single output file.
 
 ## <a name="script-location"></a>Script location
 
-The assembler script is auto-generated by `composer pack-to`. Depending on the project structure:
-
-- **Package with workbench**: `workbench/app/Console/Commands/MakeMarkdown.php` (Laravel console command)
-- **Standalone package**: `.make-markdown.php` (plain PHP script, run via `php .make-markdown.php`)
+`composer pack-to` does not generate a Markdown assembler script. Maintain the project-specific generator as source code; this package uses `workbench/MakeMarkdown.php` to regenerate its README.
 
 Initialize source markdown files (creates `resources/md/` with placeholder files):
 
@@ -420,6 +418,7 @@ MarkdownAssembler::init('resources/md');
 use SchenkeIo\PackagingTools\Markdown\MarkdownAssembler;
 
 $assembler = new MarkdownAssembler('resources/md');
+$assembler->useAssetDirectory('.github/readme'); // optional; defaults to the markdown source directory
 
 $assembler
     ->addTableOfContents()
@@ -432,6 +431,7 @@ $assembler
 ```
 
 `MarkdownAssembler` takes the markdown source directory as its first argument. All `addMarkdown()` paths are relative to that directory.
+`useAssetDirectory()` selects a separate project-relative directory for `cover.png` and automatically detected local badge SVGs; it does not change Markdown fragment lookup.
 
 ## <a name="assembler-methods"></a>Assembler methods
 
@@ -458,7 +458,13 @@ $assembler->badges()->local('My Badge', 'resources/md/svg/my-badge.svg');
 $assembler->badges()->forge(hash: 'abc', server: 1, site: 2, date: 1, label: 1);
 ```
 
-`all()` automatically includes local SVG badges from `$markdownDir/svg/` and remote badges (version, downloads, tests, php) detected from `composer.json`.
+`all()` automatically includes local SVG badges from `$assetDirectory/svg/` and remote badges (version, downloads, tests, php) detected from `composer.json`. Without `useAssetDirectory()`, `$assetDirectory` defaults to the Markdown source directory. Paths passed to `local()` remain explicit and are not rewritten.
+
+When generating local badges separately, `MakeBadge::auto()` accepts the same optional asset directory; without it, badge SVGs retain the existing Markdown source directory behavior:
+
+```php
+MakeBadge::auto(assetDirectory: '.github/readme');
+```
 
 ## <a name="classes-classes"></a>Classes: `classes()`
 
@@ -495,16 +501,16 @@ The TOC is auto-built from all `#` headings across all assembled blocks. Use `ad
 
 # <a name="setup"></a>Setup
 
-## <a name="purpose"></a>Purpose
+## <a name="purpose-6"></a>Purpose
 Simplify the installation and configuration of packaging tools, providing a single source of truth via `.packaging-tools.neon`.
 
-## <a name="when-to-use"></a>When to Use
+## <a name="when-to-use-6"></a>When to Use
 Use when installing the package for the first time, updating the configuration, or running any of the built-in task commands (`test`, `analyse`, `coverage`, `markdown`, etc.).
 
 ## <a name="installation"></a>Installation
 
 ```bash
-composer require schenke-io/packaging-tools
+composer require --dev schenke-io/packaging-tools
 ```
 
 Add the setup script to `composer.json`:
@@ -512,7 +518,7 @@ Add the setup script to `composer.json`:
 ```json
 {
     "scripts": {
-        "setup": "SchenkeIo\\PackagingTools\\Setup::handle"
+        "pack-to": "SchenkeIo\\PackagingTools\\Setup::handle"
     }
 }
 ```
@@ -564,7 +570,7 @@ customTasks: {}
 | `test` | `string` | Test runner: `pest`, `phpunit`, or `''` to disable |
 | `quick` | `array` | Task group for fast iteration (default: pint, test, markdown) |
 | `release` | `array` | Task group for pre-release checks |
-| `sql-cache` | `bool\|string\|null` | Dump SQLite DB to SQL file; `true` = `tests/Data/seeded.sql` |
+| `sql-cache` | `bool\|string\|null` | **Deprecated** — dump SQLite DB to SQL file; `true` = `tests/Data/seeded.sql`; use spatie/laravel-db-snapshots instead |
 | `customTasks` | `array` | Map of custom task names to shell commands or class names |
 
 ## <a name="custom-tasks"></a>Custom tasks
@@ -586,7 +592,7 @@ Run with: `composer pack-to lint` or `composer pack-to my-task`.
 
 # <a name="skill-design-and-specification"></a>Skill Design and Specification
 
-## <a name="purpose"></a>Purpose
+## <a name="purpose-7"></a>Purpose
 This sub-skill explains the architectural principles and design specifications for creating Agent Skills, ensuring they are portable, human-readable, and agent-friendly. It draws from the Agent Skills open standard and the Open Knowledge Format (OKF).
 
 ## <a name="agent-skills-specification-agentskills-io"></a>Agent Skills Specification (agentskills.io)
@@ -606,7 +612,7 @@ To minimize context bloat, skills are loaded in stages:
 2. **Instructions (< 5000 tokens)**: The full `SKILL.md` body is loaded only when the skill is activated by a matching task.
 3. **Resources (on-demand)**: Files in `scripts/`, `references/`, or `assets/` are loaded only when explicitly required.
 
-## <a name="open-knowledge-format-okf"></a>Open Knowledge Format (OKF)
+## <a name="open-knowledge-format-okf-2"></a>Open Knowledge Format (OKF)
 
 The Open Knowledge Format (OKF) is a minimal, vendor-neutral specification for representing curated context.
 
@@ -628,18 +634,20 @@ To prevent "index clutter," summaries of directory contents are stored in the pa
 
 # <a name="speed-seeding"></a>Speed Seeding
 
-## <a name="purpose"></a>Purpose
+> **Deprecated:** the sql-cache key, SqlCache and LoadsSeededSql will be removed in v0.6.0. Use [spatie/laravel-db-snapshots](https://github.com/spatie/laravel-db-snapshots) instead.
+
+## <a name="purpose-8"></a>Purpose
 Optimize test suite execution time by loading a pre-generated SQL dump instead of re-running migrations and seeders for every test run.
 
-## <a name="when-to-use"></a>When to Use
+## <a name="when-to-use-7"></a>When to Use
 Use in test suites where running full migrations and seeders on every test is too slow. Load a pre-generated SQL dump once per test run instead.
 
 This is a companion to the `sql-cache` configuration key, which generates the dump.
 
 ## <a name="how-it-works"></a>How it works
 
-1. **Generate the dump** — `sql-cache: true` in `.packaging-tools.neon` makes `composer pack-to` dump the current SQLite DB to `tests/Data/seeded.sql` (configurable path).
-2. **Load in tests** — the `LoadsSeededSql` trait loads that dump on first access, detected by checking if the `users` table exists.
+1. **Generate the dump** — with `sql-cache: true` in `.packaging-tools.neon`, `composer pack-to update` adds a `sql-cache` script (`SqlCache::dump`) to `composer.json`; running `composer sql-cache` then dumps the current SQLite DB to `tests/Data/seeded.sql` (configurable path).
+2. **Load in tests** — the `LoadsSeededSql` trait loads that dump on first access, detected by checking if any table exists.
 
 ## <a name="usage"></a>Usage
 
@@ -662,7 +670,7 @@ class MyFeatureTest extends TestCase
 }
 ```
 
-`loadSeededSql()` is a no-op if the `users` table already exists in the current connection, so it is safe to call in every test without redundant reloads.
+`loadSeededSql()` is a no-op if any table already exists in the current connection, so it is safe to call in every test without redundant reloads.
 
 ## <a name="generating-the-sql-dump"></a>Generating the SQL dump
 
@@ -674,11 +682,17 @@ sql-cache: true            # dumps to tests/Data/seeded.sql
 # sql-cache: null          # disabled
 ```
 
-To run migrations and then dump in one step, add `@sql-cache` as a step in a custom task:
+Then run `composer pack-to update` once to add the `sql-cache` script, and `composer sql-cache` whenever you need a fresh dump.
 
-```neon
-customTasks:
-    seed: "@sql-cache"
+`@sql-cache` itself only dumps the existing database; it does not run migrations or seeders. To migrate, seed and dump in one step, add your own script to `composer.json` that runs the migrations/seeders first and then calls `@sql-cache`:
+
+```json
+"scripts": {
+    "seed": [
+        "@php artisan migrate:fresh --seed",
+        "@sql-cache"
+    ]
+}
 ```
 
 ## <a name="important"></a>Important
@@ -687,19 +701,65 @@ customTasks:
 - The SQL file must be committed to the repository so CI can load it without running seeders.
 - Regenerate the dump whenever your schema or seed data changes.
 
-| key        | description                                                                                                  |
-|------------|--------------------------------------------------------------------------------------------------------------|
-| analyse    | false = disabled, true = enabled (uses phpstan/phpstan-phpunit or larastan/larastan)                         |
-| badges     | true = enabled (auto-generate badges), false = disabled                                                      |
-| coverage   | false = disabled, true = enabled (adds --coverage to the test runner)                                        |
-| infection  | false = disabled, true = enabled (requires infection/infection)                                              |
-| markdown   | null = disabled, string = enabled (command to assemble Markdown files)                                       |
-| migrations | null = disabled, connection:* = auto-detect, connection:table1,table2 = enabled (with connection and tables) |
-| pint       | false = disabled, true = enabled (uses laravel/pint)                                                         |
-| quick      | an array of scripts to include in this group: pint, test, markdown                                           |
-| release    | an array of scripts to include in this group: pint, analyse, test, coverage, infection, markdown             |
-| sql-cache  | null = disabled, true = default path, 'path/to/file.sql' = custom path                                       |
-| test       | '' = disabled, 'pest' or 'phpunit' = enabled                                                                 |
+## <a name="migrating-to-spatie-laravel-db-snapshots"></a>Migrating to spatie/laravel-db-snapshots
+
+Install the package as a dev dependency:
+
+```bash
+composer require --dev spatie/laravel-db-snapshots
+```
+
+Create a snapshot of the migrated and seeded database once:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan snapshot:create seeded
+```
+
+Load it again with `php artisan snapshot:load seeded`, or load it in your test setup instead of calling `loadSeededSql()`:
+
+```php
+use Illuminate\Support\Facades\Artisan;
+
+Artisan::call('snapshot:load', ['name' => 'seeded', '--force' => true]);
+```
+
+Then remove the `sql-cache` key from `.packaging-tools.neon` and the `LoadsSeededSql` trait from your tests.
+
+## <a name="works-well-with"></a>Works well with
+
+Smoke-test all GET routes, including Folio pages, in one test with `spatie/pest-plugin-route-testing`:
+
+```php
+use function Spatie\RouteTesting\routeTesting;
+
+routeTesting('all folio pages')
+    ->bind('post', fn () => Post::first())
+    ->assertSuccessful();
+```
+
+Smoke-test JavaScript-heavy pages with `pestphp/pest-plugin-browser`:
+
+```php
+visit(['/', '/dashboard', '/profile'])->assertNoSmoke();
+```
+
+- `./vendor/bin/pest --parallel` runs the suite in several worker processes; use `ParallelTesting::setUpProcess()` to load the snapshot once per worker instead of once per test.
+- `./vendor/bin/pest --profile` lists the slowest tests, so you know where seeding time is actually spent.
+
+| key        | description                                                                                                         |
+|------------|---------------------------------------------------------------------------------------------------------------------|
+| analyse    | false = disabled, true = enabled (uses phpstan/phpstan-phpunit or larastan/larastan)                                |
+| badges     | true = enabled (auto-generate badges), false = disabled                                                             |
+| coverage   | false = disabled, true = enabled (adds --coverage to the test runner)                                               |
+| infection  | false = disabled, true = enabled (requires infection/infection)                                                     |
+| markdown   | null = disabled, string = enabled (command to assemble Markdown files)                                              |
+| migrations | null = disabled; connection:* or connection:table1,table2 = enabled but Composer migration generation fails safely  |
+| pint       | false = disabled, true = enabled (uses laravel/pint)                                                                |
+| quick      | an array of scripts to include in this group: pint, test, markdown                                                  |
+| release    | an array of scripts to include in this group: pint, analyse, test, coverage, infection, markdown                    |
+| sql-cache  | null = disabled, true = default path, 'path/to/file.sql' = custom path; deprecated, scheduled for removal in v0.6.0 |
+| test       | '' = disabled, 'pest' or 'phpunit' = enabled                                                                        |
 
 ### <a name="markdownassembler"></a>MarkdownAssembler
 
@@ -784,23 +844,24 @@ try {
 
 #### <a name="public-methods-of-markdownassembler"></a>Public methods of MarkdownAssembler
 
-| method             | summary                                                    |
-|--------------------|------------------------------------------------------------|
-| init               | -                                                          |
-| skipWrittenBy      | -                                                          |
-| autoHeader         | -                                                          |
-| addMarkdown        | Adds a markdown file.                                      |
-| addTableOfContents | add a table of content for the full file                   |
-| addText            | adds markdown text                                         |
-| addContentProvider | -                                                          |
-| badges             | -                                                          |
-| classes            | -                                                          |
-| tables             | -                                                          |
-| toc                | -                                                          |
-| skills             | -                                                          |
-| skillOverview      | Add a table with all skills, their descriptions and links. |
-| image              | -                                                          |
-| writeMarkdown      | writes all added elements into one file                    |
+| method             | summary                                                                             |
+|--------------------|-------------------------------------------------------------------------------------|
+| init               | -                                                                                   |
+| skipWrittenBy      | -                                                                                   |
+| useAssetDirectory  | Select a project-relative directory for the cover image and generated local badges. |
+| autoHeader         | -                                                                                   |
+| addMarkdown        | Adds a markdown file.                                                               |
+| addTableOfContents | add a table of content for the full file                                            |
+| addText            | adds markdown text                                                                  |
+| addContentProvider | -                                                                                   |
+| badges             | -                                                                                   |
+| classes            | -                                                                                   |
+| tables             | -                                                                                   |
+| toc                | -                                                                                   |
+| skills             | -                                                                                   |
+| skillOverview      | Add a table with all skills, their descriptions and links.                          |
+| image              | -                                                                                   |
+| writeMarkdown      | writes all added elements into one file                                             |
 
 ### <a name="makebadge"></a>MakeBadge
 

@@ -130,8 +130,9 @@ class Badges implements MarkdownPieceInterface
     /**
      * returns the joined markdown string of all buffered badges
      */
-    public function getContent(ProjectContext $projectContext, string $markdownSourceDir): string
+    public function getContent(ProjectContext $projectContext, string $markdownSourceDir, ?string $assetDirectory = null): string
     {
+        $assetDirectory = $assetDirectory ?? $markdownSourceDir;
         $badges = [];
         $manualTypes = [];
         foreach ($this->badgeBuffer as $badge) {
@@ -153,7 +154,7 @@ class Badges implements MarkdownPieceInterface
 
             if ($type->hasLocalBadge()) {
                 $badgeName = strtolower(str_replace(' ', '-', $driver->getSubject()));
-                $relPath = "$markdownSourceDir/svg/$badgeName.svg";
+                $relPath = "$assetDirectory/svg/$badgeName.svg";
                 // skip automated local badges if they are manually added
                 foreach ($this->badgeBuffer as $badge) {
                     if ($badge['type'] == 'local' && str_ends_with($badge['args']['path'], $relPath)) {

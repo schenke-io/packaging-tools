@@ -13,18 +13,18 @@ describe('SqlCache', function () {
         $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
-        $projectContext = new ProjectContext($filesystem, '.', 'src');
-
         $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('sql-cache: false');
+        $projectContext = new ProjectContext($filesystem, '.', 'src');
 
-        Config::$outputHandler = function ($message, ...$args) {
-            // should not be called
+        $messages = [];
+        Config::$outputHandler = function ($message, ...$args) use (&$messages) {
+            $messages[] = $message;
         };
 
         SqlCache::dump(null, $projectContext);
 
-        expect(true)->toBeTrue();
+        expect($messages)->toBeEmpty();
         Config::$outputHandler = null;
     });
 
@@ -33,18 +33,18 @@ describe('SqlCache', function () {
         $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
+        $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('pint: true');
         $projectContext = new ProjectContext($filesystem, '.', 'src');
 
-        $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
-        $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('test: pest');
-
-        Config::$outputHandler = function ($message, ...$args) {
-            // should not be called
+        $messages = [];
+        Config::$outputHandler = function ($message, ...$args) use (&$messages) {
+            $messages[] = $message;
         };
 
         SqlCache::dump(null, $projectContext);
 
-        expect(true)->toBeTrue();
+        expect($messages)->toBeEmpty();
         Config::$outputHandler = null;
     });
 
@@ -75,24 +75,70 @@ describe('SqlCache', function () {
         $projectContext->shouldReceive('runProcess')->once()->andReturn(true);
 
         $outputCalled = false;
-        Config::$outputHandler = function ($message, ...$args) use (&$outputCalled) {
+        $deprecatedCalled = false;
+        Config::$outputHandler = function ($message, ...$args) use (&$outputCalled, &$deprecatedCalled) {
             if ($message === SetupMessages::sqlCacheDumped && $args[0] === 'tests/Data/seeded.sql') {
                 $outputCalled = true;
+            }
+            if ($message === SetupMessages::sqlCacheDeprecated) {
+                $deprecatedCalled = true;
             }
         };
 
         SqlCache::dump(null, $projectContext);
 
-        expect($outputCalled)->toBeTrue();
+        expect($outputCalled)->toBeTrue()
+            ->and($deprecatedCalled)->toBeTrue()
+            ->and(SetupMessages::sqlCacheDeprecated->value)->toContain('v0.6.0');
+        Config::$outputHandler = null;
+    });
+
+    it('reports a failed dump command', function () {
+        $filesystem = Mockery::mock(Filesystem::class);
+
+        $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
+        $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
+
+        /** @var ProjectContext $projectContext */
+        $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
+        $projectContext->filesystem = $filesystem;
+        $projectContext->projectRoot = '.';
+
+        $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
+        $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('sql-cache: true');
+
+        $projectContext->shouldReceive('fullPath')->with('tests/Data/seeded.sql')->andReturn('./tests/Data/seeded.sql');
+        $projectContext->shouldReceive('getEnv')->with('DB_DATABASE')->andReturn('database/database.sqlite');
+        $projectContext->shouldReceive('fullPath')->with('database/database.sqlite')->andReturn('./database/database.sqlite');
+        $filesystem->shouldReceive('exists')->with('./database/database.sqlite')->andReturn(true);
+        $filesystem->shouldReceive('isDirectory')->with('./tests/Data')->andReturn(true);
+
+        $projectContext->shouldReceive('runProcess')->once()->andReturn(false);
+
+        $messages = [];
+        $failedCommand = null;
+        Config::$outputHandler = function ($message, ...$args) use (&$messages, &$failedCommand) {
+            $messages[] = $message;
+            if ($message === SetupMessages::commandFailed) {
+                $failedCommand = $args[0];
+            }
+        };
+
+        SqlCache::dump(null, $projectContext);
+
+        expect($messages)->toContain(SetupMessages::commandFailed)
+            ->and($messages)->not->toContain(SetupMessages::sqlCacheDumped)
+            ->and($failedCommand)->toContain('sqlite3');
         Config::$outputHandler = null;
     });
 
     it('does nothing if no database file is found', function () {
         $filesystem = Mockery::mock(Filesystem::class);
-        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         /** @var ProjectContext $projectContext */
         $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
@@ -108,17 +154,25 @@ describe('SqlCache', function () {
 
         $projectContext->shouldNotReceive('runProcess');
 
+        $noDatabaseArgs = null;
+        Config::$outputHandler = function ($message, ...$args) use (&$noDatabaseArgs) {
+            if ($message === SetupMessages::sqlCacheNoDatabase) {
+                $noDatabaseArgs = $args;
+            }
+        };
+
         SqlCache::dump(null, $projectContext);
 
-        expect(true)->toBeTrue();
+        expect($noDatabaseArgs)->toBe(['database/database.sqlite, workbench/database/database.sqlite']);
+        Config::$outputHandler = null;
     });
 
     it('creates the directory if it does not exist', function () {
         $filesystem = Mockery::mock(Filesystem::class);
-        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         /** @var ProjectContext $projectContext */
         $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
@@ -149,10 +203,10 @@ describe('SqlCache', function () {
 
     it('uses a custom path if sql-cache is a string', function () {
         $filesystem = Mockery::mock(Filesystem::class);
-        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         /** @var ProjectContext $projectContext */
         $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();

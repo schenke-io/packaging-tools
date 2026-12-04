@@ -7,6 +7,7 @@ pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
 use Mockery;
 use SchenkeIo\PackagingTools\Enums\BadgeStyle;
+use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
 use SchenkeIo\PackagingTools\Markdown\Pieces\Badges;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
 use Symfony\Component\Finder\SplFileInfo;
@@ -31,7 +32,7 @@ it('can render various badges', function () {
         ->local('Local', 'img/local.png')
         ->forge('hash', 1, 2);
 
-    $content = $badges->getContent($projectContext, 'resources/md');
+    $content = $badges->getContent($projectContext, 'resources/md', '.github/readme');
 
     expect($content)->toContain('https://img.shields.io/packagist/v/schenke-io/packaging-tools?style=flat')
         ->and($content)->toContain('https://img.shields.io/packagist/dt/schenke-io/packaging-tools?style=plastic')
@@ -60,6 +61,56 @@ it('can render test badge', function () {
 
     expect($content)->toContain('https://github.com/schenke-io/packaging-tools/actions/workflows/run-tests.yml/badge.svg');
 });
+
+it('throws when an explicitly selected workflow does not exist', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturnUsing(fn ($path) => ! str_contains($path, '.github/workflows'));
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_contains($path, 'composer.json'));
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $projectContext = new ProjectContext($filesystem);
+    $badges = new Badges;
+    $badges->test('non-existent.yml');
+
+    expect(fn () => $badges->getContent($projectContext, ''))
+        ->toThrow(PackagingToolException::class);
+});
+
+it('renders version and download badges from Composer metadata without local badge sources', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturnUsing(fn ($path) => ! str_contains($path, '.github') && ! str_contains($path, 'resources/md'));
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_contains($path, 'composer.json'));
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('allFiles')->andReturn([]);
+    $projectContext = new ProjectContext($filesystem);
+    $content = (new Badges)->version()->download()->getContent($projectContext, 'resources/md');
+
+    expect($content)->toContain('https://img.shields.io/packagist/v/test/project')
+        ->and($content)->toContain('https://img.shields.io/packagist/dt/test/project');
+});
+
+it('renders generated local badges from the default or configured asset directory', function (?string $assetDirectory, string $expectedDirectory) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, $expectedDirectory.'/svg/coverage.svg'));
+    $filesystem->shouldReceive('get')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        ? json_encode(['name' => 'test/project', 'type' => 'library'])
+        : '<clover outputFile="clover.xml"/>');
+
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $content = (new Badges)->all()->getContent($projectContext, 'workbench/resources/md', $assetDirectory);
+
+    expect($content)->toContain($expectedDirectory.'/svg/coverage.svg');
+    if ($assetDirectory !== null) {
+        expect($content)->not->toContain('workbench/resources/md/svg/coverage.svg');
+    }
+})->with([
+    [null, 'workbench/resources/md'],
+    ['.github/readme', '.github/readme'],
+]);
 
 it('does not duplicate automated badges if manually added', function () {
     $filesystem = Mockery::mock(Filesystem::class);
@@ -151,7 +202,15 @@ it('handles invalid badge type in match', function () {
 
     $content = $badges->getContent($projectContext, 'resources/md');
     // should not crash and we expect it to hit the default case
-    expect(true)->toBeTrue();
+    expect($content)->not->toContain('invalid');
+});
+
+it('does not add a style parameter to GitHub badge URLs', function () {
+    $badges = new Badges;
+    $method = (new \ReflectionClass($badges))->getMethod('addStyleToUrl');
+
+    expect($method->invoke($badges, 'https://github.com/user/repo/badge.svg', BadgeStyle::Flat))
+        ->toBe('https://github.com/user/repo/badge.svg');
 });
 
 it('handles missing composer.json in version and download', function () {

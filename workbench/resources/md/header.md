@@ -6,7 +6,7 @@ The main elements are:
 - **Markdown:** Assemble the `README.md` file from small Markdown files, class comments, and other sources.
 - **Badge:** Create custom badges or generate them from existing files.
 - **Setup:** Read the `.packaging-tools.neon` configuration file and modify scripts in `composer.json`.
-- **Boost Skills & Guidelines:** This package supports the [Laravel Boost](https://laravel.com/docs/12.x/boost) standard for AI-ready packages.
+- **Boost Skills & Guidelines:** This package supports the [Laravel Boost](https://laravel.com/docs/13.x/boost) standard for AI-ready packages.
 
 ### Skill-based documentation
 

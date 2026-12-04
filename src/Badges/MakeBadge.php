@@ -60,8 +60,9 @@ class MakeBadge
      * and generates/stores the badges if detection is successful.
      *
      * @param  ProjectContext|null  $projectContext  Optional project context
+     * @param  string|null  $assetDirectory  Optional project-relative asset directory
      */
-    public static function auto(?ProjectContext $projectContext = null): void
+    public static function auto(?ProjectContext $projectContext = null, ?string $assetDirectory = null): void
     {
         $projectContext = $projectContext ?? new ProjectContext;
         foreach (BadgeType::cases() as $type) {
@@ -72,7 +73,14 @@ class MakeBadge
             if ($path) {
                 try {
                     $badge = self::fromDriver($type->getDriver(), $path, $projectContext);
-                    $badge->store();
+                    $filepath = null;
+                    if ($assetDirectory !== null) {
+                        $directory = trim($assetDirectory, '/');
+                        $directory = $directory === '' ? '' : $directory.'/';
+                        $badgeName = strtolower(str_replace(' ', '-', $badge->subject));
+                        $filepath = $directory.'svg/'.$badgeName.'.svg';
+                    }
+                    $badge->store($filepath);
                     Config::output(SetupMessages::infoBadgeGenerated, $badge->info());
                 } catch (\Throwable $e) {
                     Config::output(SetupMessages::badgeSkipped, $type->name, $e->getMessage());

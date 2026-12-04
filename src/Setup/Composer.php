@@ -76,17 +76,7 @@ class Composer
      */
     public function hasPackage(string $packageWanted, ?string $key = null): bool
     {
-        /**
-         * if no key provided, search in both require and require-dev
-         */
-        $sources = is_null($key) ? ['require', 'require-dev'] : [$key];
-        foreach ($sources as $source) {
-            if (isset($this->composer[$source][$packageWanted])) {
-                return true;
-            }
-        }
-
-        return false;
+        return self::packageFoundIn($this->composer, $packageWanted, $key);
     }
 
     /**
@@ -94,12 +84,27 @@ class Composer
      */
     public static function packageFound(string $packageWanted, ?string $key = null, ?ProjectContext $projectContext = null): bool
     {
-        /**
-         * creates a new instance of Composer to check its loaded data
-         */
-        $me = new self($projectContext ?? new ProjectContext);
+        $projectContext = $projectContext ?? new ProjectContext;
+        $composer = json_decode($projectContext->composerJsonContent, true);
 
-        return $me->hasPackage($packageWanted, $key);
+        return self::packageFoundIn(is_array($composer) ? $composer : [], $packageWanted, $key);
+    }
+
+    /**
+     * Checks package membership in the selected Composer sections.
+     *
+     * @param  array<string,mixed>  $composer
+     */
+    private static function packageFoundIn(array $composer, string $packageWanted, ?string $key): bool
+    {
+        $sources = $key === null ? ['require', 'require-dev'] : [$key];
+        foreach ($sources as $source) {
+            if (isset($composer[$source][$packageWanted])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

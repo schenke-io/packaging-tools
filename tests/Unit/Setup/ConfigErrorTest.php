@@ -2,8 +2,10 @@
 
 pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
+use Nette\Neon\Neon;
 use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
 use SchenkeIo\PackagingTools\Setup\Config;
+use SchenkeIo\PackagingTools\Setup\Definitions\AnalyseDefinition;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
 
 beforeEach(function () {
@@ -19,6 +21,33 @@ it('throws exception on invalid neon file in constructor', function () {
     $this->filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn('invalid: neon: [');
 
     expect(fn () => new Config(null, $this->projectContext))->toThrow(PackagingToolException::class);
+});
+
+it('suggests the first matching key when candidate distances tie', function () {
+    $config = Neon::encode([
+        'customTasks' => [
+            'alpha' => AnalyseDefinition::class,
+            'alphi' => AnalyseDefinition::class,
+        ],
+        'alphx' => true,
+    ]);
+    $this->filesystem->shouldReceive('exists')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn(true);
+    $this->filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn($config);
+
+    expect(fn () => new Config(null, $this->projectContext))
+        ->toThrow(PackagingToolException::class, "did you mean 'alpha'?");
+});
+
+it('does not suggest a key beyond the distance threshold', function () {
+    $exception = null;
+    try {
+        new Config(['unknown-key-far-away' => true], $this->projectContext);
+    } catch (PackagingToolException $caught) {
+        $exception = $caught;
+    }
+
+    expect($exception)->toBeInstanceOf(PackagingToolException::class)
+        ->and($exception->getMessage())->not->toContain('did you mean');
 });
 
 it('handles exception in getC2pDeltas', function () {

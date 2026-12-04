@@ -12,9 +12,10 @@ test('schema returns a Schema object', function () {
     expect($definition->schema())->toBeInstanceOf(Schema::class);
 });
 
-test('explainConfig returns a string', function () {
+test('explainConfig identifies the deprecation target version', function () {
     $definition = new SqlCacheDefinition;
-    expect($definition->explainConfig())->toBeString();
+    expect($definition->explainConfig())->toContain('deprecated')
+        ->and($definition->explainConfig())->toContain('v0.6.0');
 });
 
 describe('packages', function () {

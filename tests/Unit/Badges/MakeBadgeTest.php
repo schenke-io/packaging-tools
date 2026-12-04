@@ -17,6 +17,7 @@ use SchenkeIo\PackagingTools\Enums\SetupMessages;
 use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
 use SchenkeIo\PackagingTools\Setup\Config;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
+use SchenkeIo\PackagingTools\Workbench\MakeMarkdown;
 
 it('it can make badges', function ($case) {
     $filesystem = Mockery::mock(Filesystem::class);
@@ -107,6 +108,81 @@ it('can run auto', function () {
     $projectContext = new ProjectContext($filesystem);
     MakeBadge::auto($projectContext);
     expect(true)->toBeTrue();
+});
+
+it('stores automatically generated badges in the default or configured asset directory', function (?string $assetDirectory, string $expectedDirectory) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, 'clover.xml'));
+    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) {
+        if (str_ends_with($path, 'composer.json')) {
+            return json_encode(['name' => 'test/project', 'type' => 'library']);
+        }
+        if (str_ends_with($path, 'phpunit.xml')) {
+            return '<clover outputFile="clover.xml"/>';
+        }
+
+        return '<?xml version="1.0"?><coverage><project><metrics statements="100" coveredstatements="80"/></project></coverage>';
+    });
+    $storedPaths = [];
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path) use (&$storedPaths) {
+        $storedPaths[] = $path;
+    });
+
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $messages = [];
+    Config::$outputHandler = function (SetupMessages $message) use (&$messages): void {
+        $messages[] = $message;
+    };
+    try {
+        MakeBadge::auto($projectContext, $assetDirectory);
+    } finally {
+        Config::$outputHandler = null;
+    }
+
+    expect($storedPaths)->toBe(['/root/'.$expectedDirectory.'/svg/coverage.svg'])
+        ->and($messages)->toContain(SetupMessages::infoBadgeGenerated);
+})->with([
+    [null, 'workbench/resources/md'],
+    ['.github/readme', '.github/readme'],
+]);
+
+it('uses the GitHub README asset directory for repository badge generation', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, 'clover.xml'));
+    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) {
+        if (str_ends_with($path, 'composer.json')) {
+            return json_encode(['name' => 'test/project', 'type' => 'library']);
+        }
+        if (str_ends_with($path, 'phpunit.xml')) {
+            return '<clover outputFile="clover.xml"/>';
+        }
+
+        return '<?xml version="1.0"?><coverage><project><metrics statements="100" coveredstatements="80"/></project></coverage>';
+    });
+    $storedPaths = [];
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path) use (&$storedPaths) {
+        $storedPaths[] = $path;
+    });
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $messages = [];
+    Config::$outputHandler = function (SetupMessages $message) use (&$messages): void {
+        $messages[] = $message;
+    };
+
+    try {
+        MakeMarkdown::runBadges($projectContext);
+    } finally {
+        Config::$outputHandler = null;
+    }
+
+    expect($storedPaths)->toBe(['/root/.github/readme/svg/coverage.svg'])
+        ->and($messages)->toContain(SetupMessages::infoBadgeGenerated);
 });
 
 it('auto catches exceptions', function () {

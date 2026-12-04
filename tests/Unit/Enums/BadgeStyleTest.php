@@ -2,6 +2,7 @@
 
 pest()->group('unit');
 use PUGX\Poser\Render\RenderInterface;
+use PUGX\Poser\Render\SvgForTheBadgeRenderer;
 use SchenkeIo\PackagingTools\Enums\BadgeStyle;
 
 test('BadgeStyle cases return correct style string', function (BadgeStyle $style, string $expected) {
@@ -21,3 +22,7 @@ test('BadgeStyle cases return correct renderer', function (BadgeStyle $style) {
     [BadgeStyle::Plastic],
     [BadgeStyle::ForTheBadge],
 ]);
+
+test('ForTheBadge uses the for-the-badge SVG renderer', function () {
+    expect(BadgeStyle::ForTheBadge->render())->toBeInstanceOf(SvgForTheBadgeRenderer::class);
+});

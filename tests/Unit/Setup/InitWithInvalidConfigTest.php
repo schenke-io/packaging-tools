@@ -23,7 +23,7 @@ it('can initialize config if it is missing', function () {
     $filesystem->shouldReceive('put')->atLeast()->once();
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup', 'config'];
+    $_SERVER['argv'] = ['composer', 'pack-to', 'config'];
 
     $projectContext = new ProjectContext($filesystem);
 

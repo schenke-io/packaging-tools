@@ -101,7 +101,7 @@ it('license driver works', function () {
     expect($driver->getStatus($projectContext, ''))->toBe('n/a');
     expect($driver->getColor($projectContext, ''))->toBe('grey');
     expect($driver->getUrl($projectContext, ''))->toBe('https://img.shields.io/github/license/owner/repo');
-    expect($driver->getLinkUrl($projectContext, ''))->toBe('https://github.com/owner/repo/blob/main/LICENSE.md');
+    expect($driver->getLinkUrl($projectContext, ''))->toBe('https://github.com/owner/repo/blob/main/LICENSE');
     expect($driver->detectPath($projectContext))->toBe('composer.json');
 });
 

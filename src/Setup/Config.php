@@ -104,21 +104,9 @@ class Config
         } catch (ValidationException $e) {
             $message = $e->getMessage();
             if (preg_match("/Unexpected item '([^']+)'/", $message, $matches)) {
-                $unknownKey = $matches[1];
-                $allKeys = array_keys($this->taskRegistry->getAllTasks());
-                $allKeys[] = 'customTasks';
-
-                $bestMatch = null;
-                $shortestDistance = -1;
-                foreach ($allKeys as $key) {
-                    $lev = levenshtein($unknownKey, $key);
-                    if ($lev <= 3 && ($shortestDistance === -1 || $lev < $shortestDistance)) {
-                        $bestMatch = $key;
-                        $shortestDistance = $lev;
-                    }
-                }
-                if ($bestMatch) {
-                    $message .= " (did you mean '$bestMatch'?)";
+                $suggestion = $this->suggestConfigKey($matches[1]);
+                if ($suggestion) {
+                    $message .= " (did you mean '$suggestion'?)";
                 }
             }
             throw PackagingToolException::configError(self::CONFIG_BASE, $message);
@@ -266,7 +254,7 @@ class Config
                 'config' => $this->writeConfig($projectContext),
                 'badges' => MakeBadge::auto($projectContext),
                 'update' => $this->runUpdate($composer),
-                default => self::output(SetupMessages::technoclExplicit, $parameter),
+                default => self::output(SetupMessages::unknownParameter, $parameter),
             };
             if ($parameter !== 'config') {
                 return;
@@ -438,5 +426,23 @@ class Config
         $composer = new Composer($projectContext);
 
         return array_merge($composer->getToolsFromComposer(), $data);
+    }
+
+    private function suggestConfigKey(string $unknownKey): ?string
+    {
+        $allKeys = array_keys($this->taskRegistry->getAllTasks());
+        $allKeys[] = 'customTasks';
+
+        $bestMatch = null;
+        $shortestDistance = -1;
+        foreach ($allKeys as $key) {
+            $distance = levenshtein($unknownKey, $key);
+            if ($distance <= 3 && ($shortestDistance === -1 || $distance < $shortestDistance)) {
+                $bestMatch = $key;
+                $shortestDistance = $distance;
+            }
+        }
+
+        return $bestMatch;
     }
 }

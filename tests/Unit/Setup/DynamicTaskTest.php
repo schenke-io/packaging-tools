@@ -19,7 +19,7 @@ it('Config suggests keys on misspelled keys', function () {
     $projectContext = new ProjectContext($filesystem);
 
     $oldArgv = $_SERVER['argv'] ?? [];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup']; // not init
+    $_SERVER['argv'] = ['composer', 'pack-to']; // not init
 
     try {
         new Config(null, $projectContext);

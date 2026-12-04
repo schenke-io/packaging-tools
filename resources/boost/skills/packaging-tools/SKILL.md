@@ -9,7 +9,7 @@ timestamp: 2026-06-30
 # Packaging Tools
 
 ## Purpose
-This skill provides a set of tools to simplify publishing GitHub packages, including badge generation, AI guidelines, migration management, markdown assembly, setup, and speed seeding.
+This skill provides a set of tools to simplify publishing GitHub packages, including badge generation, AI guidelines, migration management, markdown assembly, setup, and speed seeding (deprecated).
 
 ## When to Use
 Use when developing Laravel packages and wanting to automate documentation, badges, migrations, or testing setup.
@@ -24,4 +24,4 @@ Use when developing Laravel packages and wanting to automate documentation, badg
 | [packaging-tools-markdown-assembly](sub-skills/packaging-tools-markdown-assembly.md) | Assemble modular documentation and class references into a README |
 | [packaging-tools-setup](sub-skills/packaging-tools-setup.md) | Install, configure, and run packaging tools via composer scripts |
 | [packaging-tools-skill-design](sub-skills/packaging-tools-skill-design.md) | Detailed explanation of how agent skills are designed based on the Agent Skills and OKF specifications |
-| [packaging-tools-speed-seeding](sub-skills/packaging-tools-speed-seeding.md) | Speed up tests by loading a pre-generated SQL dump instead of running migrations |
+| [packaging-tools-speed-seeding](sub-skills/packaging-tools-speed-seeding.md) | (deprecated) Speed up tests by loading a pre-generated SQL dump instead of running migrations |

@@ -9,7 +9,7 @@ use SchenkeIo\PackagingTools\Setup\Config;
 
 it('calls Config::doConfiguration in handle', function () {
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup'];
+    $_SERVER['argv'] = ['composer', 'pack-to'];
 
     Config::$silent = false;
     ob_start();

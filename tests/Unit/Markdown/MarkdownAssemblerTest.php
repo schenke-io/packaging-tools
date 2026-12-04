@@ -113,6 +113,35 @@ it('does not add anchors to headers inside code blocks', function () {
     ob_get_clean();
 });
 
+it('assigns unique anchors and links repeated headings correctly', function () {
+    $writtenContent = '';
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path, $content) use (&$writtenContent) {
+        $writtenContent = $content;
+    });
+
+    $mda = new MarkdownAssembler('src_dir', new ProjectContext($filesystem));
+    $mda->addText('# Packaging Tools');
+    $mda->addText('# Packaging Tools');
+    $mda->addText('# <a name="packaging-tools-2"></a>Existing anchor');
+    $mda->addTableOfContents();
+
+    ob_start();
+    $mda->writeMarkdown('output.md');
+    ob_get_clean();
+
+    expect($writtenContent)->toContain('# <a name="packaging-tools"></a>Packaging Tools')
+        ->and($writtenContent)->toContain('# <a name="packaging-tools-3"></a>Packaging Tools')
+        ->and($writtenContent)->toContain('# <a name="packaging-tools-2"></a>Existing anchor')
+        ->and($writtenContent)->toContain('* [Packaging Tools](#packaging-tools)')
+        ->and($writtenContent)->toContain('* [Packaging Tools](#packaging-tools-3)')
+        ->and($writtenContent)->toContain('* [Existing anchor](#packaging-tools-2)');
+});
+
 it('can add content from provider', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
@@ -164,6 +193,41 @@ it('can use autoHeader with public repo', function () {
 
     $mda = new MarkdownAssembler('src_dir', $projectContext);
     $mda->autoHeader();
+    expect(true)->toBeTrue();
+});
+
+it('renders autoHeader covers from the default or configured asset directory', function (?string $assetDirectory, string $expectedDirectory) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->with('/root/composer.json')->once()->andReturn(true);
+    $filesystem->shouldReceive('get')->with('/root/composer.json')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('exists')->with('/root/'.$expectedDirectory.'/cover.png')->once()->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('workbench/resources/md', $projectContext);
+    if ($assetDirectory !== null) {
+        $assembler->useAssetDirectory($assetDirectory);
+    }
+    $assembler->autoHeader();
+
+    $blocks = (new ReflectionClass($assembler))->getProperty('blocks')->getValue($assembler);
+    expect($blocks)->toContain('<img src="'.$expectedDirectory.'/cover.png" alt="cover" />');
+})->with([
+    [null, 'workbench/resources/md'],
+    ['.github/readme', '.github/readme'],
+]);
+
+it('keeps Markdown fragment lookup in the source directory when assets are relocated', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->with('/root/composer.json')->andReturn(true);
+    $filesystem->shouldReceive('get')->with('/root/composer.json')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('get')->with('/root/workbench/resources/md/header.md')->once()->andReturn('# Header');
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('workbench/resources/md', $projectContext);
+    $assembler->useAssetDirectory('.github/readme')->addMarkdown('header.md');
+
     expect(true)->toBeTrue();
 });
 
@@ -321,6 +385,30 @@ it('getInitialContent handles composer description and missing title block', fun
     $mda->writeMarkdown('output.md');
     ob_get_clean();
 });
+
+it('renders getInitialContent covers from the default or configured asset directory', function (?string $assetDirectory, string $expectedDirectory) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project', 'description' => 'test desc']));
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json') || str_ends_with($path, $expectedDirectory.'/cover.png'));
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('put')->once()->with('/root/README.md', Mockery::on(fn ($content) => str_contains($content, '![cover]('.$expectedDirectory.'/cover.png)')));
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('workbench/resources/md', $projectContext);
+    if ($assetDirectory !== null) {
+        $assembler->useAssetDirectory($assetDirectory);
+    }
+    ob_start();
+    try {
+        $assembler->writeMarkdown('README.md');
+    } finally {
+        ob_end_clean();
+    }
+})->with([
+    [null, 'workbench/resources/md'],
+    ['.github/readme', '.github/readme'],
+]);
 
 it('can be instantiated with default project context', function () {
     $mda = new MarkdownAssembler('src_dir');

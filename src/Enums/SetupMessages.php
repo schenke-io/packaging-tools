@@ -63,7 +63,7 @@ enum SetupMessages: string
     /**
      * @param  string  $parameter
      */
-    case technoclExplicit = "unknown parameter '%s'";
+    case unknownParameter = "unknown parameter '%s'";
 
     case noScriptChangesPending = 'No script changes pending.';
 
@@ -150,18 +150,17 @@ enum SetupMessages: string
      */
     case sqlCacheDumped = 'SQL cache dumped to %s';
 
+    case sqlCacheDeprecated = 'sql-cache is deprecated and will be removed in v0.6.0; use spatie/laravel-db-snapshots instead';
+
+    /**
+     * @param  string  $candidates
+     */
+    case sqlCacheNoDatabase = 'sql-cache: no SQLite database found (checked: %s)';
+
     /**
      * @param  string  $filename
      */
     case errorWritingConfig = 'error writing %s';
-
-    /**
-     * @param  string  $filename
-     */
-
-    /**
-     * @param  string  $filename
-     */
 
     /**
      * @param  string  $command

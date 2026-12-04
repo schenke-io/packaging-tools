@@ -21,6 +21,8 @@ use SchenkeIo\PackagingTools\Setup\Config;
  * $sqlCache = new SqlCacheDefinition();
  * $commands = $sqlCache->commands($config);
  * ```
+ *
+ * @deprecated Use spatie/laravel-db-snapshots instead; will be removed in v0.6.0.
  */
 class SqlCacheDefinition extends BaseDefinition
 {
@@ -55,7 +57,7 @@ class SqlCacheDefinition extends BaseDefinition
      */
     public function explainConfig(): string
     {
-        return "null = disabled, true = default path, 'path/to/file.sql' = custom path";
+        return "null = disabled, true = default path, 'path/to/file.sql' = custom path; deprecated, scheduled for removal in v0.6.0";
     }
 
     /**

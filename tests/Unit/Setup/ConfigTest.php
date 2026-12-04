@@ -88,7 +88,7 @@ it('Config can do configuration', function () {
     $filesystem->shouldReceive('put')->atLeast()->once();
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup', 'update'];
+    $_SERVER['argv'] = ['composer', 'pack-to', 'update'];
 
     $projectContext = Mockery::mock(ProjectContext::class, [$filesystem])->makePartial();
     $projectContext->shouldReceive('runProcess');
@@ -111,7 +111,7 @@ it('Config can show help for unknown parameter', function () {
     );
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup', 'foo'];
+    $_SERVER['argv'] = ['composer', 'pack-to', 'foo'];
 
     $projectContext = new ProjectContext($filesystem);
 
@@ -137,7 +137,7 @@ it('Config writeConfig skips if file exists and no data', function () {
     $filesystem->shouldNotReceive('put');
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup', 'config'];
+    $_SERVER['argv'] = ['composer', 'pack-to', 'config'];
 
     $projectContext = new ProjectContext($filesystem);
 
@@ -149,6 +149,33 @@ it('Config writeConfig skips if file exists and no data', function () {
 
     $_SERVER['argv'] = $oldArgv;
     expect($output)->toContain('config file .packaging-tools.neon is already up to date.');
+});
+
+it('outputs a message when no script changes are pending', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(
+        json_encode(['name' => 'test/project', 'scripts' => ['test' => 'pest']]),
+        'test: pest'
+    );
+    $filesystem->shouldReceive('put')->andReturn(true);
+    $projectContext = Mockery::mock(ProjectContext::class, [$filesystem])->makePartial();
+    $projectContext->shouldReceive('runProcess')->andReturn(true);
+
+    $oldArgv = $_SERVER['argv'];
+    $_SERVER['argv'] = ['composer', 'pack-to', 'update'];
+    ob_start();
+    Config::$silent = false;
+    try {
+        Config::doConfiguration($projectContext, ['update']);
+    } finally {
+        Config::$silent = true;
+        $_SERVER['argv'] = $oldArgv;
+        $output = ob_get_clean();
+    }
+
+    expect($output)->toContain('No script changes pending');
 });
 
 it('Config constructor handles stdClass data', function () {
@@ -199,6 +226,87 @@ it('merges config when deltas exist', function () {
 
     expect($output)->toContain('merge these keys');
 });
+
+it('detects Laravel and Workbench while writing configuration', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(
+        json_encode(['name' => 'test/project']),
+        'pint: true'
+    );
+    $filesystem->shouldReceive('put')->andReturn(true);
+    $projectContext = Mockery::mock(ProjectContext::class, [$filesystem])->makePartial();
+    $projectContext->shouldReceive('isLaravel')->andReturn(true);
+    $projectContext->shouldReceive('isWorkbench')->andReturn(true);
+
+    ob_start();
+    Config::$silent = false;
+    try {
+        (new Config(null, $projectContext))->writeConfig($projectContext);
+    } finally {
+        Config::$silent = true;
+        $output = ob_get_clean();
+    }
+
+    expect($output)->toContain('Laravel detected')
+        ->and($output)->toContain('Workbench detected');
+});
+
+it('writes the default task configuration without a workbench command', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json'));
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $writtenConfig = null;
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path, $content) use (&$writtenConfig) {
+        $writtenConfig = $content;
+
+        return true;
+    });
+    $projectContext = new ProjectContext($filesystem);
+
+    (new Config(null, $projectContext))->writeConfig($projectContext);
+
+    expect($writtenConfig)->toContain("quick:\n\t- pint\n\t- test\n\t- markdown")
+        ->and($writtenConfig)->toContain("release:\n\t- pint\n\t- analyse\n\t- coverage\n\t- markdown")
+        ->and($writtenConfig)->toContain('markdown: null')
+        ->and($writtenConfig)->not->toContain('Workbench\\MakeMarkdown::run');
+});
+
+it('handles a Neon read failure and scalar config data when writing configuration', function (bool $throwOnRead) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, 'composer.json')))
+        ->andReturn(json_encode(['name' => 'test/project']));
+    $neonReads = 0;
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))
+        ->andReturnUsing(function () use (&$neonReads, $throwOnRead) {
+            if (++$neonReads === 1) {
+                return 'pint: true';
+            }
+            if ($throwOnRead) {
+                throw new Exception('read failure');
+            }
+
+            return 'true';
+        });
+    $filesystem->shouldReceive('put')->andReturn(true);
+    $projectContext = new ProjectContext($filesystem);
+    $config = new Config(null, $projectContext);
+    $exception = null;
+    try {
+        $config->writeConfig($projectContext);
+    } catch (Throwable $caught) {
+        $exception = $caught;
+    }
+
+    expect($exception)->toBeNull();
+})->with([
+    [true],
+    [false],
+]);
 
 it('outputs message when no packages to install', function () {
     $filesystem = Mockery::mock(Filesystem::class);
@@ -352,7 +460,7 @@ it('does not report discrepancies', function () {
     });
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup']; // no params = show what to do
+    $_SERVER['argv'] = ['composer', 'pack-to']; // no params = show what to do
 
     $projectContext = new ProjectContext($filesystem);
 
@@ -387,7 +495,7 @@ it('suggests adding missing scripts', function () {
     });
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup']; // no params = show what to do
+    $_SERVER['argv'] = ['composer', 'pack-to']; // no params = show what to do
 
     $projectContext = new ProjectContext($filesystem);
 
@@ -447,7 +555,7 @@ it('suggests adding missing packages', function () {
     });
 
     $oldArgv = $_SERVER['argv'];
-    $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup'];
+    $_SERVER['argv'] = ['composer', 'pack-to'];
 
     $projectContext = new ProjectContext($filesystem);
 

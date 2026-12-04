@@ -21,6 +21,7 @@ use Exception;
  * - workflowNotFound(): Missing GitHub action definitions for badges.
  * - pathDetectionFailed(): Inability to locate source data for specific badge types.
  * - modelPathNotFound(): When no standard model directory is found.
+ * - sqliteConnectionRequired(): When a SQLite-only helper is used on another driver.
  */
 class PackagingToolException extends Exception
 {
@@ -110,5 +111,13 @@ class PackagingToolException extends Exception
     public static function modelPathNotFound(): self
     {
         return new self('Could not find a model directory in workbench/app/Models, app/Models or src/Models');
+    }
+
+    /**
+     * Create an exception when a SQLite-only helper is used on another driver.
+     */
+    public static function sqliteConnectionRequired(string $driver): self
+    {
+        return new self("loadSeededSql() only supports SQLite connections, got: $driver");
     }
 }

@@ -2,19 +2,19 @@
 name: packaging-tools-imported-migrations
 type: Agent Skill
 title: packaging-tools-imported-migrations
-description: Regenerate package migrations from a live database schema
+description: Understand the safe generated migration-script behavior and the separate trait-based workflow
 timestamp: 2026-06-29
 ---
 
 # Database Migrations
 
 ## Purpose
-Maintain package migration files in sync with a live development database using a database-first workflow.
+Understand the package's migration-script behavior and the separate trait-based migration workflow.
 
 ## When to Use
-Use when you want to keep your package's migration files in sync with a development database. This is a "database-first" workflow: you modify the database manually, then regenerate the migrations from it.
+Use when reviewing migration configuration or when choosing whether to invoke the separate trait-based generation path. The generated Composer migration script is intentionally fail-closed.
 
-Requires `kitloong/laravel-migrations-generator` to be installed (not included by default).
+The trait-based generation path requires `kitloong/laravel-migrations-generator` to be installed (not included by default). The generated Composer script does not invoke that package.
 
 ## Quick start
 
@@ -22,7 +22,7 @@ Requires `kitloong/laravel-migrations-generator` to be installed (not included b
 composer migrations
 ```
 
-This runs the full migration regeneration cycle: deletes old migrations, generates new ones from the configured database connection, then cleans environment-specific connection calls from the files.
+When migrations are enabled, the generated `composer migrations` script exits with an error explaining that Composer-script migration generation is unsupported. It does not run Artisan, generate migrations, or delete existing migration files. Resolve migration changes manually after reviewing the project's migration state.
 
 ## Configuration (`.packaging-tools.neon`)
 
@@ -30,29 +30,22 @@ This runs the full migration regeneration cycle: deletes old migrations, generat
 migrations: mysql:*
 ```
 
-Format: `connection:tables` — use `*` to auto-detect tables from your Eloquent models.
+Format: `connection:tables` — `*` selects automatic table detection for the separate trait-based path. Any non-null value enables the generated Composer script's explicit failure.
 
 Examples:
-- `mysql:*` — use `mysql` connection, detect tables from models
-- `sqlite:users,posts` — use `sqlite` connection, only those tables
-- `null` — disable migration generation
+- `mysql:*` — enable the fail-closed Composer script; the trait path uses the `mysql` connection and detects tables
+- `sqlite:users,posts` — enable the fail-closed Composer script; the trait path uses only those tables
+- `null` — disable the generated Composer script
 
 ## Process
 
-1. Checks that `kitloong/laravel-migrations-generator` is installed. If missing, it outputs an error message with installation instructions.
-2. Reads the connection and table list from `.packaging-tools.neon`.
-3. If `*` is used, scans for Eloquent models in (in priority order):
-   - `workbench/app/Models`
-   - `app/Models`
-   - `src/Models`
-4. Cleans the migrations folder.
-5. Runs `migrate:generate` with `--skip-log --default-index-names --date=2020-10-10`.
-6. Strips environment-specific `connection()` calls from generated files.
-7. Sets generated files to read-only (mode 444) to prevent manual edits.
+1. If `migrations` is `null`, the generated Composer script is disabled.
+2. If migrations are enabled, the generated Composer script writes an error to standard error and exits nonzero before invoking Artisan or the migration cleaner.
+3. Existing consumer-defined `migrations` scripts are not replaced automatically. Resolve any reported script discrepancy manually.
 
 ## Workbench support
 
-If `workbench/database/migrations` exists, it is used as the migration output path instead of `database/migrations`.
+For trait-based generation, if `workbench/database/migrations` exists, it is used as the output path instead of `database/migrations`. The separate `GeneratesPackageMigrations` trait can still be used inside an Artisan command; unlike the generated Composer script, it clears the configured migration directory before calling the generator and cleaning generated files. Review and back up those migrations before using the trait.
 
 ## Using the trait in an Artisan command
 
@@ -71,4 +64,4 @@ class MyMigrationCommand extends Command
 }
 ```
 
-The trait must be used inside a class that extends `Illuminate\Console\Command` (it calls `$this->call()`). It reads `.packaging-tools.neon` automatically and performs the same steps as `composer migrations`.
+The trait must be used inside a class that extends `Illuminate\Console\Command` (it calls `$this->call()`). It reads `.packaging-tools.neon` automatically and performs its own generation process, which clears the configured migration directory before generation; it is not the generated `composer migrations` script.

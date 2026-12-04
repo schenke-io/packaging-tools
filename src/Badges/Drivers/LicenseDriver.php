@@ -10,7 +10,7 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  *
  * This driver provides the necessary information to generate a License badge
  * using Shields.io, specifically targeting GitHub repositories. It also
- * provides a direct link to the LICENSE.md file on GitHub.
+ * provides a direct link to the LICENSE or LICENSE.md file on GitHub.
  */
 class LicenseDriver implements BadgeDriverInterface
 {
@@ -75,10 +75,23 @@ class LicenseDriver implements BadgeDriverInterface
             return null;
         }
 
+        $licenseFile = null;
+        foreach (['LICENSE', 'LICENSE.md'] as $candidate) {
+            if ($projectContext->filesystem->exists($projectContext->fullPath($candidate))) {
+                $licenseFile = $candidate;
+                break;
+            }
+        }
+
+        if ($licenseFile === null) {
+            return null;
+        }
+
         return sprintf(
-            'https://github.com/%s/%s/blob/main/LICENSE.md',
+            'https://github.com/%s/%s/blob/main/%s',
             $projectContext->repoOwner,
-            $projectContext->repoName
+            $projectContext->repoName,
+            $licenseFile
         );
     }
 

@@ -16,7 +16,6 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  * and their associated tables, merges them with standard system tables,
  * and runs the migration generator.
  *
- * PHPDoc density requirement (3% rule):
  * This trait is designed to be environment-agnostic and relies on
  * the project's configuration file (.packaging-tools.neon) and
  * the ProjectContext for path resolution. It uses the kitloong

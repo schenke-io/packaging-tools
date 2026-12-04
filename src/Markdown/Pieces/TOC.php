@@ -56,7 +56,12 @@ class TOC implements MarkdownPieceInterface
                 if (! $inCodeBlock && preg_match('@^(#+) (.*)$@', $line, $matches)) {
                     [, $level, $headingText] = $matches;
                     $headingLevel = strlen($level) - 1;
-                    $link = $this->makeLink($headingText);
+                    if (preg_match('/^<a name="([^"]+)"><\/a>(.*)$/', $headingText, $anchorMatches)) {
+                        $link = $anchorMatches[1];
+                        $headingText = $anchorMatches[2];
+                    } else {
+                        $link = $this->makeLink($headingText);
+                    }
 
                     // Handle heading levels and create TOC entries
                     $toc .= sprintf(

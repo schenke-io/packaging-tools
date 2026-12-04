@@ -4,7 +4,6 @@ namespace SchenkeIo\PackagingTools\Tests\Unit\Setup\Definitions;
 
 pest()->group('unit');
 
-use Mockery;
 use Nette\Schema\Schema;
 use SchenkeIo\PackagingTools\Setup\Config;
 use SchenkeIo\PackagingTools\Setup\Definitions\MigrationsDefinition;
@@ -45,40 +44,43 @@ describe('commands', function () {
         expect($definition->commands($config))->toBeArray()->toBeEmpty();
     });
 
-    test('returns generate and clean commands if migrations is a connection string', function () {
+    test('returns one failing command for enabled migrations without invoking Artisan or the cleaner', function (string $migrationConfig) {
+        $definition = new MigrationsDefinition;
+        $config = new Config(['migrations' => $migrationConfig], new ProjectContext);
+        $commands = $definition->commands($config);
+
+        expect($commands)->toBeArray()->toHaveCount(1);
+        expect($commands[0])->toContain('exit(1)')->toContain('unsupported')
+            ->not->toContain('artisan')
+            ->not->toContain('MigrationCleaner');
+    })->with([
+        ['mysql'],
+        ['mysql:*'],
+        ['mysql:users,posts'],
+    ]);
+
+    test('exits nonzero with a clear migration failure message', function () {
         $definition = new MigrationsDefinition;
         $config = new Config(['migrations' => 'mysql'], new ProjectContext);
-        $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(3);
-        expect($commands[0])->toContain('artisan')->toContain('artisan not found');
-        expect($commands[1])->toContain('migrate:generate')
-            ->toContain("--connection='mysql'")
-            ->toContain('--path=')
-            ->toContain('--default-index-names')
-            ->toContain('--skip-log')
-            ->toContain('--date=2020-10-10');
-        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
-    });
+        $command = str_replace('@php', escapeshellarg(PHP_BINARY), $definition->commands($config)[0]);
+        $process = proc_open(
+            $command,
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            sys_get_temp_dir()
+        );
 
-    test('returns generate and clean commands if migrations is a connection:* string', function () {
-        $definition = new MigrationsDefinition;
-        $config = new Config(['migrations' => 'mysql:*'], new ProjectContext);
-        $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(3);
-        expect($commands[1])->toContain('migrate:generate')
-            ->toContain("--connection='mysql'");
-        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
-    });
+        expect(is_resource($process))->toBeTrue();
+        fclose($pipes[0]);
+        $stdout = stream_get_contents($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $exitCode = proc_close($process);
 
-    test('returns generate and clean commands if migrations is a connection:table string', function () {
-        $definition = new MigrationsDefinition;
-        $config = new Config(['migrations' => 'mysql:users,posts'], new ProjectContext);
-        $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(3);
-        expect($commands[1])->toContain('migrate:generate')
-            ->toContain("--connection='mysql'")
-            ->toContain("--tables='batches,cache,cache_locks,failed_jobs,job_batches,jobs,migrations,password_reset_tokens,posts,sessions,users'");
-        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
+        expect($exitCode)->not->toBe(0)
+            ->and($stderr)->toContain('unsupported')
+            ->and($stdout)->toBe('');
     });
 
     test('reaches null branch if task name is different', function () {
@@ -87,20 +89,6 @@ describe('commands', function () {
         expect($definition->commands($config))->toBe([]);
     });
 
-    test('returns warning commands if migrations generator is NOT installed', function () {
-        $definition = Mockery::mock(MigrationsDefinition::class);
-        $definition->shouldAllowMockingProtectedMethods();
-        $definition->makePartial();
-        $definition->setTaskName('migrations');
-
-        $definition->shouldReceive('isMigrationsGeneratorInstalled')->andReturn(false);
-
-        $config = new Config(['migrations' => 'mysql'], new ProjectContext);
-        $commands = $definition->commands($config);
-
-        expect($commands)->toBeArray()->toHaveCount(4);
-        expect($commands[1])->toContain('WARNING: kitloong/laravel-migrations-generator is NOT installed.');
-    });
 });
 
 test('explainTask returns a string', function () {

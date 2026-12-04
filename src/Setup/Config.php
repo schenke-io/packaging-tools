@@ -52,16 +52,14 @@ class Config
     public static bool $silent = false;
 
     /**
+     * @param  array<string, mixed>|stdClass|null  $data
+     *
      * @throws PackagingToolException
      */
     public function __construct(
-        mixed $data = null,
+        array|stdClass|null $data = null,
         ?ProjectContext $projectContext = null
     ) {
-        if ($data instanceof ProjectContext) {
-            $projectContext = $data;
-            $data = null;
-        }
         $projectContext = $projectContext ?? new ProjectContext;
         $this->projectContext = $projectContext;
         $this->taskRegistry = new TaskRegistry;
@@ -167,9 +165,9 @@ class Config
      *
      * @throws PackagingToolException
      */
-    public static function doConfiguration(mixed $projectContext = null, ?array $parameters = null): void
+    public static function doConfiguration(?ProjectContext $projectContext = null, ?array $parameters = null): void
     {
-        $projectContext = ($projectContext instanceof ProjectContext) ? $projectContext : new ProjectContext;
+        $projectContext = $projectContext ?? new ProjectContext;
         // create config instance and run update
         (new self(null, $projectContext))->updateComposerJson($projectContext, $parameters);
     }

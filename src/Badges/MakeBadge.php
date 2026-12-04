@@ -74,8 +74,8 @@ class MakeBadge
                     $badge = self::fromDriver($type->getDriver(), $path, $projectContext);
                     $badge->store();
                     Config::output(SetupMessages::infoBadgeGenerated, $badge->info());
-                } catch (\Exception $e) {
-                    // Silently skip
+                } catch (\Throwable $e) {
+                    Config::output(SetupMessages::badgeSkipped, $type->name, $e->getMessage());
                 }
             }
         }
@@ -221,17 +221,7 @@ class MakeBadge
         $renderer = $badgeStyle->render($calculator);
         $poser = $this->getPoser([$renderer]);
 
-        try {
-            $svg = $poser->generate($this->subject, $this->status, $this->color, $renderer->getBadgeStyle());
-        } catch (\InvalidArgumentException $e) {
-            /*
-             * if a template is missing (e.g. for-the-badge in older Poser versions)
-             * we fall back to the Flat style
-             */
-            $renderer = BadgeStyle::Flat->render($calculator);
-            $poser = $this->getPoser([$renderer]);
-            $svg = $poser->generate($this->subject, $this->status, $this->color, $renderer->getBadgeStyle());
-        }
+        $svg = $poser->generate($this->subject, $this->status, $this->color, $renderer->getBadgeStyle());
 
         $fullPath = $this->projectContext->fullPath($filepath);
         $directory = dirname($fullPath);

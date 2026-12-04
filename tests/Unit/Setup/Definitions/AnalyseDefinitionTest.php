@@ -22,23 +22,23 @@ describe('packages', function () {
         $analyseDefinition = new AnalyseDefinition;
         $config = new Config(['analyse' => false], new ProjectContext);
         expect($analyseDefinition->packages($config))->toBeInstanceOf(Requirements::class);
-        expect($analyseDefinition->packages($config)->devPackages)->toBeEmpty();
+        expect($analyseDefinition->packages($config)->devPackages())->toBeEmpty();
     });
 
     test('returns larastan Requirements if analyse is enabled and sourceRoot is app', function () {
         $analyseDefinition = new AnalyseDefinition;
-        $config = new Config(['analyse' => true], new ProjectContext(['sourceRoot' => 'app']));
+        $config = new Config(['analyse' => true], new ProjectContext(sourceRoot: 'app'));
         $requirements = $analyseDefinition->packages($config);
         expect($requirements)->toBeInstanceOf(Requirements::class);
-        expect($requirements->devPackages)->toContain('larastan/larastan');
+        expect($requirements->devPackages())->toContain('larastan/larastan');
     });
 
     test('returns phpstan-phpunit Requirements if analyse is enabled and sourceRoot is not app', function () {
         $analyseDefinition = new AnalyseDefinition;
-        $config = new Config(['analyse' => true], new ProjectContext(['sourceRoot' => 'src']));
+        $config = new Config(['analyse' => true], new ProjectContext(sourceRoot: 'src'));
         $requirements = $analyseDefinition->packages($config);
         expect($requirements)->toBeInstanceOf(Requirements::class);
-        expect($requirements->devPackages)->toContain('phpstan/phpstan-phpunit');
+        expect($requirements->devPackages())->toContain('phpstan/phpstan-phpunit');
     });
 });
 

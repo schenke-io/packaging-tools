@@ -84,15 +84,19 @@ class Requirements
     }
 
     /**
-     * Get property dynamically.
+     * @return array<int, string>
      */
-    public function __get(string $name): mixed
+    public function requirePackages(): array
     {
-        return match ($name) {
-            'devPackages' => $this->data['require-dev'] ?? [],
-            'requirePackages' => $this->data['require'] ?? [],
-            default => null
-        };
+        return $this->data['require'] ?? [];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function devPackages(): array
+    {
+        return $this->data['require-dev'] ?? [];
     }
 
     /**

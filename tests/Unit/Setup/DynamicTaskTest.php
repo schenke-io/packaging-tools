@@ -22,7 +22,7 @@ it('Config suggests keys on misspelled keys', function () {
     $_SERVER['argv'] = ['vendor/bin/packaging-tools', 'setup']; // not init
 
     try {
-        new Config($projectContext);
+        new Config(null, $projectContext);
     } catch (Exception $e) {
         $_SERVER['argv'] = $oldArgv;
         expect($e->getMessage())->toContain("did you mean 'analyse'?");
@@ -45,7 +45,7 @@ my-task: true';
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']), $neonContent);
     $projectContext = new ProjectContext($filesystem);
 
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
 
     expect($config->taskRegistry->getTask('my-task'))->toBeInstanceOf(MyCustomSetupDefinition::class);
     expect($config->config->{'my-task'})->toBeTrue();

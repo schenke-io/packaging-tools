@@ -22,7 +22,7 @@ describe('packages', function () {
         $definition = new SqlCacheDefinition;
         $config = new Config(['sql-cache' => true], new ProjectContext);
         expect($definition->packages($config))->toBeInstanceOf(Requirements::class);
-        expect($definition->packages($config)->devPackages)->toBeEmpty();
+        expect($definition->packages($config)->devPackages())->toBeEmpty();
     });
 });
 

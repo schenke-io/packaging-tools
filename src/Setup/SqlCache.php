@@ -36,7 +36,7 @@ class SqlCache
     public static function dump(mixed $event = null, ?ProjectContext $projectContext = null): void
     {
         $projectContext = $projectContext ?? new ProjectContext;
-        $config = new Config($projectContext);
+        $config = new Config(null, $projectContext);
 
         $sqlCacheConfig = $config->config->{'sql-cache'} ?? null;
 

@@ -26,7 +26,7 @@ describe('packages', function () {
         $definition = new MigrationsDefinition;
         $config = new Config(['migrations' => null], new ProjectContext);
         expect($definition->packages($config))->toBeInstanceOf(Requirements::class);
-        expect($definition->packages($config)->devPackages)->toBeEmpty();
+        expect($definition->packages($config)->devPackages())->toBeEmpty();
     });
 
     test('returns empty Requirements even if migrations is enabled', function () {
@@ -34,7 +34,7 @@ describe('packages', function () {
         $config = new Config(['migrations' => 'mysql'], new ProjectContext);
         $requirements = $definition->packages($config);
         expect($requirements)->toBeInstanceOf(Requirements::class);
-        expect($requirements->devPackages)->toBeEmpty();
+        expect($requirements->devPackages())->toBeEmpty();
     });
 });
 

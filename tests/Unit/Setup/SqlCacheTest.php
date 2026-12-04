@@ -10,10 +10,11 @@ use SchenkeIo\PackagingTools\Setup\SqlCache;
 describe('SqlCache', function () {
     it('does nothing if sql-cache is disabled', function () {
         $filesystem = Mockery::mock(Filesystem::class);
-        $projectContext = new ProjectContext(['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem);
-
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $projectContext = new ProjectContext($filesystem, '.', 'src');
+
         $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('sql-cache: false');
 
@@ -29,12 +30,13 @@ describe('SqlCache', function () {
 
     it('does nothing if sql-cache is missing from config', function () {
         $filesystem = Mockery::mock(Filesystem::class);
-        $projectContext = new ProjectContext(['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem);
-
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
+        $projectContext = new ProjectContext($filesystem, '.', 'src');
+
         $filesystem->shouldReceive('exists')->with('./.packaging-tools.neon')->andReturn(true);
-        $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('other-key: true');
+        $filesystem->shouldReceive('get')->with('./.packaging-tools.neon')->andReturn('test: pest');
 
         Config::$outputHandler = function ($message, ...$args) {
             // should not be called
@@ -54,7 +56,7 @@ describe('SqlCache', function () {
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
 
         /** @var ProjectContext $projectContext */
-        $projectContext = Mockery::mock(ProjectContext::class, [['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem])->makePartial();
+        $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
         $projectContext->filesystem = $filesystem;
         $projectContext->projectRoot = '.';
 
@@ -87,12 +89,13 @@ describe('SqlCache', function () {
 
     it('does nothing if no database file is found', function () {
         $filesystem = Mockery::mock(Filesystem::class);
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
 
         /** @var ProjectContext $projectContext */
-        $projectContext = Mockery::mock(ProjectContext::class, [['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem])->makePartial();
+        $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
         $projectContext->filesystem = $filesystem;
         $projectContext->projectRoot = '.';
 
@@ -112,12 +115,13 @@ describe('SqlCache', function () {
 
     it('creates the directory if it does not exist', function () {
         $filesystem = Mockery::mock(Filesystem::class);
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
 
         /** @var ProjectContext $projectContext */
-        $projectContext = Mockery::mock(ProjectContext::class, [['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem])->makePartial();
+        $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
         $projectContext->filesystem = $filesystem;
         $projectContext->projectRoot = '.';
 
@@ -145,12 +149,13 @@ describe('SqlCache', function () {
 
     it('uses a custom path if sql-cache is a string', function () {
         $filesystem = Mockery::mock(Filesystem::class);
+        $filesystem->shouldReceive('isDirectory')->with('.')->andReturn(true);
 
         $filesystem->shouldReceive('exists')->with('./composer.json')->andReturn(true);
         $filesystem->shouldReceive('get')->with('./composer.json')->andReturn(json_encode(['name' => 'test/test', 'type' => 'library']));
 
         /** @var ProjectContext $projectContext */
-        $projectContext = Mockery::mock(ProjectContext::class, [['projectRoot' => '.', 'sourceRoot' => 'src'], $filesystem])->makePartial();
+        $projectContext = Mockery::mock(ProjectContext::class, [$filesystem, '.', 'src'])->makePartial();
         $projectContext->filesystem = $filesystem;
         $projectContext->projectRoot = '.';
 

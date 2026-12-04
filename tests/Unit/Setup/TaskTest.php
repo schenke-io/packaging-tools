@@ -27,7 +27,7 @@ test: pest
     });
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
 
     expect($definition->explainConfig())->toBeString()
         ->and($definition->packages($config))->toBeInstanceOf(Requirements::class);
@@ -41,7 +41,7 @@ it('AnalyseDefinition handles non-project source root', function () {
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project', 'type' => 'library']), 'analyse: true');
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
     $definition = new AnalyseDefinition;
 
     expect($definition->packages($config)->data()['require-dev'])->toContain('phpstan/phpstan-phpunit');
@@ -55,7 +55,7 @@ it('CoverageDefinition handles pest', function () {
 test: pest');
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
     $definition = new CoverageDefinition;
 
     expect($definition->commands($config))->toBe('vendor/bin/pest --coverage');
@@ -69,7 +69,7 @@ it('CoverageDefinition handles phpunit', function () {
 test: phpunit');
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
     $definition = new CoverageDefinition;
 
     expect($definition->commands($config))->toBe('vendor/bin/phpunit --coverage-text');
@@ -82,7 +82,7 @@ it('InfectionDefinition handles enabled', function () {
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']), 'infection: true');
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
     $definition = new InfectionDefinition;
 
     expect($definition->packages($config)->data()['require-dev'])->toContain('infection/infection')
@@ -96,7 +96,7 @@ it('MarkdownDefinition handles enabled', function () {
     $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']), 'markdown: "php make-md.php"');
 
     $projectContext = new ProjectContext($filesystem);
-    $config = new Config($projectContext);
+    $config = new Config(null, $projectContext);
     $definition = new MarkdownDefinition;
 
     expect($definition->commands($config))->toBe('php make-md.php');

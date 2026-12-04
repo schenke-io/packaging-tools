@@ -92,25 +92,18 @@ class ProjectContext
      *
      * It also sets up repository metadata like owner and name.
      *
-     * @param  Filesystem|array<string,mixed>  $filesystem  The filesystem instance or initial data.
+     * @param  Filesystem  $filesystem  The filesystem instance.
      * @param  string|null  $projectRoot  Override for the project root path.
      * @param  string|null  $sourceRoot  Override for the source directory path.
      *
      * @throws PackagingToolException If the project root or composer.json is missing or invalid.
      */
     public function __construct(
-        Filesystem|array $filesystem = new Filesystem,
+        Filesystem $filesystem = new Filesystem,
         ?string $projectRoot = null,
         ?string $sourceRoot = null
     ) {
-        if (is_array($filesystem)) {
-            $data = $filesystem;
-            $this->filesystem = new Filesystem;
-            $projectRoot = $data['projectRoot'] ?? $projectRoot;
-            $sourceRoot = $data['sourceRoot'] ?? $sourceRoot;
-        } else {
-            $this->filesystem = $filesystem;
-        }
+        $this->filesystem = $filesystem;
         // determine the current project root directory
         $this->projectRoot = rtrim($projectRoot ?? (getcwd() ?: throw PackagingToolException::projectRootNotSet()), '/');
         if (! $this->filesystem->isDirectory($this->projectRoot)) {

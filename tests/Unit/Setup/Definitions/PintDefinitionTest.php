@@ -30,11 +30,11 @@ it('returns the correct packages based on config', function () {
 
     $packagesTrue = $pintDefinition->packages($configTrue);
     expect($packagesTrue)->toBeInstanceOf(Requirements::class);
-    expect($packagesTrue->devPackages)->toContain('laravel/pint');
+    expect($packagesTrue->devPackages())->toContain('laravel/pint');
 
     $packagesFalse = $pintDefinition->packages($configFalse);
     expect($packagesFalse)->toBeInstanceOf(Requirements::class);
-    expect($packagesFalse->devPackages)->toBeEmpty();
+    expect($packagesFalse->devPackages())->toBeEmpty();
 });
 
 it('returns the correct commands based on config', function () {

@@ -135,6 +135,12 @@ enum SetupMessages: string
     case infoBadgeGenerated = ' INFO  Badge generated: %s';
 
     /**
+     * @param  string  $badgeType
+     * @param  string  $reason
+     */
+    case badgeSkipped = 'Skipped %s badge: %s';
+
+    /**
      * @param  string  $filename
      */
     case cleanedConnectionCalls = 'Cleaned connection calls from: %s';

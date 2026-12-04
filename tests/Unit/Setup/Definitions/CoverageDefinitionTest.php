@@ -25,7 +25,7 @@ test('packages returns empty requirements', function () {
     $config = new Config(['coverage' => true, 'test' => 'pest'], new ProjectContext);
     $definition = new CoverageDefinition;
     $requirements = $definition->packages($config);
-    expect($requirements->devPackages)->toBeEmpty();
+    expect($requirements->devPackages())->toBeEmpty();
 });
 
 test('commands returns pest coverage command if test is pest', function () {

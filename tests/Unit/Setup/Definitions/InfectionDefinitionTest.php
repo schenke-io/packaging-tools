@@ -27,7 +27,7 @@ test('packages returns infection package if enabled', function () {
     $definition = new InfectionDefinition;
     $requirements = $definition->packages($config);
 
-    expect($requirements->devPackages)->toBe(['infection/infection']);
+    expect($requirements->devPackages())->toBe(['infection/infection']);
 });
 
 test('packages returns empty requirements if disabled', function () {
@@ -36,7 +36,7 @@ test('packages returns empty requirements if disabled', function () {
     $definition = new InfectionDefinition;
     $requirements = $definition->packages($config);
 
-    expect($requirements->devPackages)->toBeEmpty();
+    expect($requirements->devPackages())->toBeEmpty();
 });
 
 test('commands returns infection command if enabled', function () {

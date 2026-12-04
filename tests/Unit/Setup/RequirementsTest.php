@@ -47,12 +47,12 @@ it('can remove requirements', function () {
     ]);
 });
 
-it('can access packages via magic getter', function () {
+it('exposes package lists through explicit accessors', function () {
     $req = new Requirements;
     $req->addRequire('package/a');
     $req->addRequireDev('package/b');
 
-    expect($req->requirePackages)->toBe(['package/a'])
-        ->and($req->devPackages)->toBe(['package/b'])
-        ->and($req->unknown)->toBeNull();
+    expect($req->requirePackages())->toBe(['package/a'])
+        ->and($req->devPackages())->toBe(['package/b'])
+        ->and((new Requirements)->devPackages())->toBeEmpty();
 });

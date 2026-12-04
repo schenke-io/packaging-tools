@@ -2,8 +2,6 @@
 
 namespace SchenkeIo\PackagingTools;
 
-require_once 'vendor/autoload.php';  // important
-
 use SchenkeIo\PackagingTools\Setup\Config;
 
 /**

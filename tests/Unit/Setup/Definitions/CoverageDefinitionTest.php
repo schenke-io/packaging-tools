@@ -39,7 +39,7 @@ test('commands returns phpunit coverage command if test is phpunit', function ()
     $config = new Config(['coverage' => true, 'test' => 'phpunit'], new ProjectContext);
     $definition = new CoverageDefinition;
     $commands = $definition->commands($config);
-    expect($commands)->toBe('vendor/bin/phpunit --coverage');
+    expect($commands)->toBe('vendor/bin/phpunit --coverage-text');
 });
 
 test('commands returns empty array if coverage is disabled', function () {

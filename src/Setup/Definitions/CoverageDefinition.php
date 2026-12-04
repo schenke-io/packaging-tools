@@ -60,7 +60,7 @@ class CoverageDefinition extends BaseDefinition
         return match ($config->config->test) {
             default => [],
             'pest' => 'vendor/bin/pest --coverage',
-            'phpunit' => 'vendor/bin/phpunit --coverage'
+            'phpunit' => 'vendor/bin/phpunit --coverage-text'
         };
     }
 

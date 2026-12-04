@@ -74,14 +74,20 @@ class MigrationsDefinition extends BaseDefinition
 
         $resolved = MigrationHelper::resolveMigrationTargets($config, $config->projectContext);
 
-        $command = 'php artisan migrate:generate --no-interaction';
-        $command .= ' --tables='.implode(',', $resolved['tables']);
+        $artisanCheck = '@php -r "if (! is_file(\'artisan\')) { fwrite(STDERR, \'Laravel artisan not found. Run this Composer script from the Laravel project root.\'.PHP_EOL); exit(1); }"';
+        $migrationPath = $config->projectContext->fullPath($config->projectContext->getMigrationPath());
+
+        $command = '@php artisan migrate:generate --no-interaction';
+        $command .= ' --path='.escapeshellarg($migrationPath);
+        $command .= ' --tables='.escapeshellarg(implode(',', $resolved['tables']));
+        $command .= ' --default-index-names --skip-log --date=2020-10-10';
 
         if ($resolved['connection'] !== '') {
-            $command .= " --connection={$resolved['connection']}";
+            $command .= ' --connection='.escapeshellarg($resolved['connection']);
         }
 
         return [
+            $artisanCheck,
             $command,
             'SchenkeIo\\PackagingTools\\Setup\\MigrationCleaner::clean',
         ];

@@ -70,10 +70,7 @@ class Config
         if (is_null($data)) {
             $configFile = $projectContext->projectRoot.'/'.self::CONFIG_BASE;
             if (! $projectContext->filesystem->exists($configFile)) {
-                $configFile = dirname($projectContext->projectRoot).'/'.self::CONFIG_BASE;
-                if (! $projectContext->filesystem->exists($configFile)) {
-                    $configFile = '';
-                }
+                $configFile = '';
             }
             $data = [];
             if ($configFile !== '') {
@@ -358,7 +355,7 @@ class Config
                 'test' => 'pest',
                 'quick' => ['pint', 'test', 'markdown'],
                 'release' => ['pint', 'analyse', 'coverage', 'markdown'],
-                'markdown' => 'SchenkeIo\PackagingTools\Workbench\MakeMarkdown::run',
+                'markdown' => null,
                 'pint' => true,
                 'customTasks' => [],
             ];

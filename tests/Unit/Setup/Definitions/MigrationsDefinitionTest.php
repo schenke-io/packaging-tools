@@ -49,30 +49,36 @@ describe('commands', function () {
         $definition = new MigrationsDefinition;
         $config = new Config(['migrations' => 'mysql'], new ProjectContext);
         $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(2);
-        expect($commands[0])->toContain('migrate:generate')->toContain('--connection=mysql');
-        expect($commands[1])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
+        expect($commands)->toBeArray()->toHaveCount(3);
+        expect($commands[0])->toContain('artisan')->toContain('artisan not found');
+        expect($commands[1])->toContain('migrate:generate')
+            ->toContain("--connection='mysql'")
+            ->toContain('--path=')
+            ->toContain('--default-index-names')
+            ->toContain('--skip-log')
+            ->toContain('--date=2020-10-10');
+        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
     });
 
     test('returns generate and clean commands if migrations is a connection:* string', function () {
         $definition = new MigrationsDefinition;
         $config = new Config(['migrations' => 'mysql:*'], new ProjectContext);
         $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(2);
-        expect($commands[0])->toContain('migrate:generate')
-            ->toContain('--connection=mysql');
-        expect($commands[1])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
+        expect($commands)->toBeArray()->toHaveCount(3);
+        expect($commands[1])->toContain('migrate:generate')
+            ->toContain("--connection='mysql'");
+        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
     });
 
     test('returns generate and clean commands if migrations is a connection:table string', function () {
         $definition = new MigrationsDefinition;
         $config = new Config(['migrations' => 'mysql:users,posts'], new ProjectContext);
         $commands = $definition->commands($config);
-        expect($commands)->toBeArray()->toHaveCount(2);
-        expect($commands[0])->toContain('migrate:generate')
-            ->toContain('--connection=mysql')
-            ->toContain('--tables=batches,cache,cache_locks,failed_jobs,job_batches,jobs,migrations,password_reset_tokens,posts,sessions,users');
-        expect($commands[1])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
+        expect($commands)->toBeArray()->toHaveCount(3);
+        expect($commands[1])->toContain('migrate:generate')
+            ->toContain("--connection='mysql'")
+            ->toContain("--tables='batches,cache,cache_locks,failed_jobs,job_batches,jobs,migrations,password_reset_tokens,posts,sessions,users'");
+        expect($commands[2])->toBe('SchenkeIo\PackagingTools\Setup\MigrationCleaner::clean');
     });
 
     test('reaches null branch if task name is different', function () {

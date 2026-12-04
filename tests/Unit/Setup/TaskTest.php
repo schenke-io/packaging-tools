@@ -72,7 +72,7 @@ test: phpunit');
     $config = new Config($projectContext);
     $definition = new CoverageDefinition;
 
-    expect($definition->commands($config))->toBe('vendor/bin/phpunit --coverage');
+    expect($definition->commands($config))->toBe('vendor/bin/phpunit --coverage-text');
 });
 
 it('InfectionDefinition handles enabled', function () {

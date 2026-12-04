@@ -2,6 +2,7 @@
 
 pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
+use Nette\Neon\Neon;
 use Nette\Schema\Expect;
 use Nette\Schema\Schema;
 use SchenkeIo\PackagingTools\Setup\Config;
@@ -28,6 +29,40 @@ it('Config throws exception on schema violation', function () {
 
     new Config(null, $projectContext);
 })->throws(Exception::class, "Configuration error in '.packaging-tools.neon'");
+
+it('does not load packaging configuration from the parent directory', function () {
+    $projectRoot = '/consumer/package';
+    $composerPath = $projectRoot.'/composer.json';
+    $configPath = $projectRoot.'/.packaging-tools.neon';
+    $parentConfigPath = dirname($projectRoot).'/.packaging-tools.neon';
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->with($projectRoot)->andReturn(true);
+    $filesystem->shouldReceive('exists')->with($composerPath)->andReturn(true);
+    $filesystem->shouldReceive('get')->with($composerPath)->andReturn(json_encode(['name' => 'consumer/package']));
+    $filesystem->shouldReceive('exists')->with($configPath)->andReturn(false);
+    $filesystem->shouldNotReceive('exists')->with($parentConfigPath);
+
+    $config = new Config(null, new ProjectContext($filesystem, $projectRoot));
+
+    expect($config->configFound)->toBeFalse();
+});
+
+it('loads existing explicit legacy markdown configuration', function () {
+    $projectRoot = '/consumer/package';
+    $composerPath = $projectRoot.'/composer.json';
+    $configPath = $projectRoot.'/.packaging-tools.neon';
+    $legacyCommand = 'SchenkeIo\\PackagingTools\\Workbench\\MakeMarkdown::run';
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->with($projectRoot)->andReturn(true);
+    $filesystem->shouldReceive('exists')->with($composerPath)->andReturn(true);
+    $filesystem->shouldReceive('get')->with($composerPath)->andReturn(json_encode(['name' => 'consumer/package']));
+    $filesystem->shouldReceive('exists')->with($configPath)->andReturn(true);
+    $filesystem->shouldReceive('get')->with($configPath)->andReturn(Neon::encode(['markdown' => $legacyCommand], true));
+
+    $config = new Config(null, new ProjectContext($filesystem, $projectRoot));
+
+    expect($config->config->markdown)->toBe($legacyCommand);
+});
 
 it('Config can handle custom tasks', function () {
     $filesystem = Mockery::mock(Filesystem::class);

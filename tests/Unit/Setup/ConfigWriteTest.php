@@ -15,12 +15,8 @@ beforeEach(function () {
 
 it('handles Neon::decode exception in writeConfig', function () {
     $configPath = $this->projectContext->fullPath('.packaging-tools.neon');
-    $parentPath = dirname($this->projectContext->projectRoot).'/.packaging-tools.neon';
-    // First call to exists() is in constructor, returns false
-    // Second call to exists() is in constructor (parent dir), returns false
-    // Third call to exists() is in writeConfig, returns true
+    // The constructor sees no config; writeConfig sees the file created afterwards.
     $this->filesystem->shouldReceive('exists')->with($configPath)->andReturn(false, true);
-    $this->filesystem->shouldReceive('exists')->with($parentPath)->andReturn(false);
 
     // Config constructor with empty data and no file
     $config = new Config(null, $this->projectContext);
@@ -36,12 +32,8 @@ it('handles Neon::decode exception in writeConfig', function () {
 
 it('handles scalar data after decoding in writeConfig', function () {
     $configPath = $this->projectContext->fullPath('.packaging-tools.neon');
-    $parentPath = dirname($this->projectContext->projectRoot).'/.packaging-tools.neon';
-    // First call to exists() is in constructor, returns false
-    // Second call to exists() is in constructor (parent dir), returns false
-    // Third call to exists() is in writeConfig, returns true
+    // The constructor sees no config; writeConfig sees the file created afterwards.
     $this->filesystem->shouldReceive('exists')->with($configPath)->andReturn(false, true);
-    $this->filesystem->shouldReceive('exists')->with($parentPath)->andReturn(false);
 
     // Config constructor with empty data and no file
     $config = new Config(null, $this->projectContext);

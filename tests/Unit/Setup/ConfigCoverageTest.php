@@ -103,7 +103,9 @@ it('covers default config generation in writeConfig', function () {
     );
     $filesystem->shouldReceive('put')->with(Mockery::any(), Mockery::on(function ($content) {
         return str_contains($content, "quick:\n\t- pint\n\t- test\n\t- markdown") &&
-               str_contains($content, "release:\n\t- pint\n\t- analyse\n\t- coverage\n\t- markdown");
+               str_contains($content, "release:\n\t- pint\n\t- analyse\n\t- coverage\n\t- markdown") &&
+               str_contains($content, 'markdown: null') &&
+               ! str_contains($content, 'Workbench\\MakeMarkdown::run');
     }))->once()->andReturn(true);
 
     $projectContext = new ProjectContext($filesystem);

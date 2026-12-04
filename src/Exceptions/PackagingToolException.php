@@ -89,14 +89,6 @@ class PackagingToolException extends Exception
     }
 
     /**
-     * Create an exception for unsupported private repositories.
-     */
-    public static function privateRepositoryNotSupported(string $projectName): self
-    {
-        return new self("Private repository '$projectName' is not supported for public badges");
-    }
-
-    /**
      * Create an exception when a GitHub workflow file is missing.
      */
     public static function workflowNotFound(string $workflowPath): self

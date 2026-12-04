@@ -43,11 +43,6 @@ it('throws projectRootNotSet', function () {
     expect($e->getMessage())->toBe('Project root is not set');
 });
 
-it('throws privateRepositoryNotSupported', function () {
-    $e = PackagingToolException::privateRepositoryNotSupported('my/project');
-    expect($e->getMessage())->toContain('my/project');
-});
-
 it('throws workflowNotFound', function () {
     $e = PackagingToolException::workflowNotFound('path');
     expect($e->getMessage())->toBe('Workflow file not found at: path');

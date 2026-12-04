@@ -139,8 +139,6 @@ enum SetupMessages: string
      */
     case cleanedConnectionCalls = 'Cleaned connection calls from: %s';
 
-    case composerJsonUpdatedWithScripts = 'composer.json updated with scripts';
-
     /**
      * @param  string  $path
      */
@@ -154,12 +152,10 @@ enum SetupMessages: string
     /**
      * @param  string  $filename
      */
-    case errorReadingConfig = 'error reading %s';
 
     /**
      * @param  string  $filename
      */
-    case errorParsingConfig = 'error parsing %s';
 
     /**
      * @param  string  $command

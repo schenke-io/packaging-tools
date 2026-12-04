@@ -4,9 +4,7 @@ pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
 use SchenkeIo\PackagingTools\Setup\Composer;
 use SchenkeIo\PackagingTools\Setup\Config;
-use SchenkeIo\PackagingTools\Setup\Definitions\BaseDefinition;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
-use SchenkeIo\PackagingTools\Setup\Requirements;
 
 it('can initialize Composer', function () {
     $filesystem = Mockery::mock(Filesystem::class);
@@ -32,6 +30,29 @@ it('can save composer.json', function () {
     $composer->save();
 });
 
+it('preserves consumer-defined add scripts when saving composer.json', function () {
+    $customAdd = ['@php artisan custom:script'];
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(json_encode([
+        'name' => 'test/project',
+        'scripts' => ['add' => $customAdd],
+    ]));
+    $filesystem->shouldReceive('put')->once()->with('/root/composer.json', Mockery::on(function ($content) use ($customAdd) {
+        $composer = json_decode($content, true);
+
+        return ($composer['scripts']['add'] ?? null) === $customAdd;
+    }));
+
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $composer = new Composer($projectContext);
+    $composer->composer['scripts']['test'] = 'vendor/bin/pest';
+    $composer->save();
+
+    expect($composer->composer['scripts']['add'])->toBe($customAdd);
+});
+
 it('can find packages', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('exists')->andReturn(true);
@@ -55,32 +76,6 @@ it('can find packages', function () {
         ->and(Composer::packageFound('not/found', null, $projectContext))->toBeFalse()
         ->and(Composer::packageFound('php', 'require', $projectContext))->toBeTrue()
         ->and(Composer::packageFound('php', 'require-dev', $projectContext))->toBeFalse();
-});
-
-it('can set commands and packages', function () {
-    $filesystem = Mockery::mock(Filesystem::class);
-    $filesystem->shouldReceive('exists')->andReturn(true);
-    $filesystem->shouldReceive('isDirectory')->andReturn(true);
-    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) {
-        if (str_ends_with($path, 'composer.json')) {
-            return json_encode(['name' => 'test/project']);
-        }
-
-        return '';
-    });
-
-    $projectContext = new ProjectContext($filesystem);
-    $composer = new Composer($projectContext);
-
-    $config = new Config($projectContext);
-    $task = $config->taskRegistry->getTask('test');
-
-    $composer->setCommands('test', $task, $config);
-    $composer->setPackages($task, $config);
-    $composer->setAddPackages();
-
-    expect($composer->composer['scripts'])->toHaveKey('test')
-        ->and($composer->composer['scripts'])->toHaveKey('add');
 });
 
 it('detects tools from composer.json', function () {
@@ -193,26 +188,4 @@ it('identifies pending packages', function () {
 
     expect($pending)->toHaveKey('pestphp/pest')
         ->and($pending['pestphp/pest']['key'])->toBe('require-dev');
-});
-
-it('can set non-dev packages', function () {
-    $filesystem = Mockery::mock(Filesystem::class);
-    $filesystem->shouldReceive('exists')->andReturn(true);
-    $filesystem->shouldReceive('isDirectory')->andReturn(true);
-    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($p) => str_ends_with($p, 'composer.json')))->andReturn(json_encode(['name' => 'test/project']));
-    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($p) => str_ends_with($p, '.packaging-tools.neon')))->andReturn('');
-    $projectContext = new ProjectContext($filesystem);
-    $composer = new Composer($projectContext);
-
-    $config = new Config($projectContext);
-
-    $mockTask = Mockery::mock(BaseDefinition::class)->makePartial();
-    $mockTask->shouldReceive('packages')->andReturn(
-        Requirements::require('some/package')
-    );
-
-    $composer->setPackages($mockTask, $config);
-    $composer->setAddPackages();
-
-    expect($composer->composer['scripts']['add'])->toContain('composer require some/package');
 });

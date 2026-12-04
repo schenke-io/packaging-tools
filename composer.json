@@ -67,7 +67,6 @@
     "markdown": "SchenkeIo\\PackagingTools\\Workbench\\MakeMarkdown::run",
     "low": "composer update --prefer-lowest --prefer-dist",
     "stable": "composer update --prefer-stable --prefer-dist",
-    "add": [],
     "quick": [
       "@pint",
       "@test",
@@ -79,7 +78,6 @@
       "@coverage",
       "@markdown"
     ],
-    "migrations": [],
     "sql-cache": [
       "SchenkeIo\\PackagingTools\\Setup\\SqlCache::dump"
     ],

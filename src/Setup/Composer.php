@@ -2,7 +2,6 @@
 
 namespace SchenkeIo\PackagingTools\Setup;
 
-use SchenkeIo\PackagingTools\Contracts\SetupDefinitionInterface;
 use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
 
 /**
@@ -19,15 +18,14 @@ use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
  * - Saving modifications back to the filesystem with save().
  * - Checking if specific packages are installed using hasPackage() or packageFound().
  * - Detecting known tool packages from composer.json with getToolsFromComposer().
- * - Setting script commands via setCommands().
  * - Identifying pending script and package changes with getPendingScripts() and getPendingPackages().
- * - Collecting and adding required packages for tasks using setPackages() and setAddPackages().
  * - Managing standard update scripts ('low' and 'stable').
  *
  * Usage Example:
  * ```php
  * $composer = new Composer($projectContext);
- * $composer->setCommands('test', $testDefinition, $config);
+ * $config = new Config(null, $projectContext);
+ * $pendingScripts = $composer->getPendingScripts($config);
  * $composer->save();
  * ```
  */
@@ -38,17 +36,7 @@ class Composer
      */
     public array $composer = [];
 
-    /**
-     * @var array<int,string>
-     */
-    protected array $neededPackages = [];
-
     public Requirements $requirements;
-
-    /**
-     * @var array<int,string>
-     */
-    protected array $runLines = [];
 
     /**
      * @throws PackagingToolException
@@ -140,51 +128,6 @@ class Composer
         }
 
         return $foundTools;
-    }
-
-    /**
-     * updates a script entry in composer.json for a given task
-     */
-    public function setCommands(string $taskName, SetupDefinitionInterface $task, Config $config): void
-    {
-        $value = $task->commands($config);
-        $this->composer['scripts'][$taskName] = $value;
-    }
-
-    /**
-     * checks for missing packages required by a task and adds them to a list for installation
-     */
-    public function setPackages(SetupDefinitionInterface $task, Config $config): void
-    {
-        /**
-         * retrieve package requirements from the task
-         */
-        $packages = $task->packages($config)->data();
-        foreach ($packages as $key => $names) {
-            foreach ($names as $name) {
-                /**
-                 * check if package is not already in composer.json
-                 */
-                if (! isset($this->composer[$key][$name])) {
-                    /**
-                     * add installation command to the list of needed packages
-                     */
-                    if (str_ends_with($key, '-dev')) {
-                        $this->neededPackages[] = "composer require --dev $name";
-                    } else {
-                        $this->neededPackages[] = "composer require $name";
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * adds the collected missing packages installation commands to the 'add' script in composer.json
-     */
-    public function setAddPackages(): void
-    {
-        $this->composer['scripts']['add'] = array_unique($this->neededPackages);
     }
 
     /**

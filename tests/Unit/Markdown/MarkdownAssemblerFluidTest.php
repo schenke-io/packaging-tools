@@ -3,7 +3,6 @@
 pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
 use SchenkeIo\PackagingTools\Markdown\MarkdownAssembler;
-use SchenkeIo\PackagingTools\Markdown\Providers\ReflectionProvider;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
 use SchenkeIo\PackagingTools\Tests\Unit\Markdown\SampleClass;
 
@@ -20,7 +19,8 @@ it('MarkdownAssembler supports fluid API', function () {
     $mda->addMarkdown('test.md')
         ->addText('some text')
         ->addTableOfContents()
-        ->addContentProvider(new ReflectionProvider(SampleClass::class));
+        ->classes()
+        ->add(SampleClass::class);
 
     ob_start();
     $mda->writeMarkdown('README.md');

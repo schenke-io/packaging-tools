@@ -34,7 +34,6 @@ it('has correct local badge status', function () {
     expect(BadgeType::Infection->hasLocalBadge())->toBeTrue();
     expect(BadgeType::Version->hasLocalBadge())->toBeFalse();
     expect(BadgeType::Downloads->hasLocalBadge())->toBeFalse();
-    expect(BadgeType::Laravel->hasLocalBadge())->toBeFalse();
     expect(BadgeType::Tests->hasLocalBadge())->toBeFalse();
     expect(BadgeType::License->hasLocalBadge())->toBeFalse();
     expect(BadgeType::Php->hasLocalBadge())->toBeFalse();
@@ -74,21 +73,6 @@ it('release version driver works', function () {
     $driver = BadgeType::Version->getDriver();
 
     expect($driver->getStatus($projectContext, ''))->toBe('n/a');
-});
-
-it('laravel version driver works', function () {
-    $filesystem = Mockery::mock(Filesystem::class);
-    $filesystem->shouldReceive('isDirectory')->andReturn(true);
-    $filesystem->shouldReceive('exists')->andReturn(true);
-    $filesystem->shouldReceive('get')->andReturn(json_encode([
-        'name' => 'test/project',
-        'require' => ['laravel/framework' => '^10.0'],
-    ]));
-
-    $projectContext = new ProjectContext($filesystem);
-    $driver = BadgeType::Laravel->getDriver();
-
-    expect($driver->getStatus($projectContext, ''))->toBe('^10.0');
 });
 
 it('github test driver works', function () {

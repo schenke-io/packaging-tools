@@ -6,7 +6,6 @@ use SchenkeIo\PackagingTools\Badges\Drivers\CloverCoverageDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\DownloadsDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\GitHubTestDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\InfectionDriver;
-use SchenkeIo\PackagingTools\Badges\Drivers\LaravelVersionDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\LicenseDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\PhpStanNeonDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\PhpVersionDriver;
@@ -24,7 +23,7 @@ use SchenkeIo\PackagingTools\Setup\ProjectContext;
  *
  * The badge system supports several categories of metrics:
  * - Code Quality: Coverage, PhpStan, Infection
- * - Project Metadata: Version, License, Php, Laravel
+ * - Project Metadata: Version, License, Php
  * - Statistics: Downloads, Tests
  *
  * New badge types can be added here by defining a new case and updating
@@ -39,7 +38,6 @@ enum BadgeType
     case Infection;
     case Version;
     case Downloads;
-    case Laravel;
     case Tests;
     case License;
     case Php;
@@ -55,7 +53,6 @@ enum BadgeType
             self::Infection => new InfectionDriver,
             self::Version => new ReleaseVersionDriver,
             self::Downloads => new DownloadsDriver,
-            self::Laravel => new LaravelVersionDriver,
             self::Tests => new GitHubTestDriver,
             self::License => new LicenseDriver,
             self::Php => new PhpVersionDriver,

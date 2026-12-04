@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Http;
 use PUGX\Poser\Calculator\TextSizeCalculatorInterface;
 use SchenkeIo\PackagingTools\Badges\Drivers\DownloadsDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\GitHubTestDriver;
-use SchenkeIo\PackagingTools\Badges\Drivers\LaravelVersionDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\LicenseDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\PhpVersionDriver;
 use SchenkeIo\PackagingTools\Badges\Drivers\ReleaseVersionDriver;
@@ -201,7 +200,6 @@ it('can test various drivers', function () {
     $drivers = [
         new DownloadsDriver,
         new ReleaseVersionDriver,
-        new LaravelVersionDriver,
         new GitHubTestDriver,
         new LicenseDriver,
         new PhpVersionDriver,

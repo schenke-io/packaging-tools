@@ -1,16 +1,12 @@
 
 
-This package is a collection of tools to simplify package and project development.
+This package provides tools to simplify package and project development.
 
-The main elements are:
-- **Markdown:** Assemble the `README.md` file from small Markdown files, class comments, and other sources.
-- **Badge:** Create custom badges or generate them from existing files.
-- **Setup:** Read the `.packaging-tools.neon` configuration file and modify scripts in `composer.json`.
-- **Boost Skills & Guidelines:** This package supports the [Laravel Boost](https://laravel.com/docs/13.x/boost) standard for AI-ready packages.
+### Usage
 
-### Skill-based documentation
-
-Documentation for this package is partly generated from **AI Skills**. These skills are small, focused pieces of documentation that describe specific features or workflows. They are located in `resources/boost/skills/` and are also compatible with Laravel Boost.
-
-By using these skills, the package ensures that both human developers and AI assistants have clear, actionable instructions on how to use the provided tools.
+- **Setup:** Configure tasks in `.packaging-tools.neon` and run `composer pack-to` to update Composer scripts. Only the arguments `config`, `update`, and `badges` are accepted; unknown arguments and more than one argument are rejected with an exception. `composer pack-to update` adds missing scripts and replaces differing ones, but an existing `migrations` script is preserved.
+- **SQL cache:** The `sql-cache` configuration key is removed and ignored with a warning; the public SQL-cache APIs (`SqlCache`, `SqlCacheDefinition`, `LoadsSeededSql`) are no longer available. Remove the key, any obsolete Composer script, `@sql-cache` references, and `LoadsSeededSql` trait usage.
+- **Badges:** Use `MakeBadge::auto()` to generate detected local badges, or `MakeBadge::define()` to create a custom badge. Badge SVG files are written with the configured asset directory; a badge that fails to generate is skipped with its type and reason, so badge-generation exceptions are still skipped rather than aborting the run.
+- **Migrations:** The migration trait `GeneratesPackageMigrations` clears the migrations directory before generation, ignores a failed generator call, and sets generated files to read-only (`0444`) after removing environment-specific `connection(...)` calls. Null configuration values are handled as "no connection" and the default connection is used. The system tables (`migrations`, `jobs`, `batches`, `cache`, `cache_locks`, `failed_jobs`, `job_batches`, `password_reset_tokens`, `sessions`) are always included. In a workbench project, migrations are written to `workbench/database/migrations`.
+- **Markdown:** Use `MarkdownAssembler` to combine Markdown files, badges, tables, and class documentation into a README.
 

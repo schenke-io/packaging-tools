@@ -57,7 +57,8 @@ describe('TaskRegistry', function () {
         $registry = new TaskRegistry;
         $tasks = $registry->getAllTasks();
 
-        expect($tasks)->toHaveKeys(['sql-cache', 'analyse', 'coverage']);
+        expect($tasks)->toHaveKeys(['analyse', 'coverage']);
+        expect($tasks)->not->toHaveKey('sql-cache');
         expect($tasks)->not->toHaveKey('SqlCache');
     });
 });

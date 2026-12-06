@@ -60,7 +60,6 @@ release:
     - coverage
     - infection
     - markdown
-sql-cache: true
 customTasks: {}
 ```
 
@@ -77,7 +76,6 @@ customTasks: {}
 | `test` | `string` | Test runner: `pest`, `phpunit`, or `''` to disable |
 | `quick` | `array` | Task group for fast iteration (default: pint, test, markdown) |
 | `release` | `array` | Task group for pre-release checks |
-| `sql-cache` | `bool\|string\|null` | **Deprecated** — dump SQLite DB to SQL file; `true` = `tests/Data/seeded.sql`; use spatie/laravel-db-snapshots instead |
 | `customTasks` | `array` | Map of custom task names to shell commands or class names |
 
 ## Custom tasks

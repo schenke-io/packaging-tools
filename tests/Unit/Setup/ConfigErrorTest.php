@@ -50,6 +50,24 @@ it('does not suggest a key beyond the distance threshold', function () {
         ->and($exception->getMessage())->not->toContain('did you mean');
 });
 
+it('rejects invalid retired sql-cache values', function ($value) {
+    expect(fn () => new Config(['sql-cache' => $value], $this->projectContext))
+        ->toThrow(PackagingToolException::class, "Configuration error in '.packaging-tools.neon'");
+})->with([[123], [1.5], [['path' => 'cache.sql']]]);
+
+it('rejects an invalid retired sql-cache value in a configuration file', function () {
+    $this->filesystem->shouldReceive('exists')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn(true);
+    $this->filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn('sql-cache: 123');
+
+    expect(fn () => new Config(null, $this->projectContext))
+        ->toThrow(PackagingToolException::class, "Configuration error in '.packaging-tools.neon'");
+});
+
+it('still rejects unrelated unknown keys alongside the retired key', function () {
+    expect(fn () => new Config(['sql-cache' => false, 'unknown-key-far-away' => true], $this->projectContext))
+        ->toThrow(PackagingToolException::class, 'unknown-key-far-away');
+});
+
 it('handles exception in getC2pDeltas', function () {
     $this->filesystem->shouldReceive('exists')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))->andReturn(true);
     // successfully construct first

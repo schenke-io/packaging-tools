@@ -14,7 +14,7 @@ jobs:
       fail-fast: true
       matrix:
         os: [ ubuntu-latest ]
-        php: [ 8.4 ]
+        php: [ 8.4, 8.5, 8.6 ]
         stability: [ prefer-lowest, prefer-stable ]
 
 
@@ -48,7 +48,7 @@ jobs:
         run: vendor/bin/pint --test
 
       - name: Run PHPStan
-        run: vendor/bin/phpstan analyse --level=8 src
+        run: vendor/bin/phpstan analyse
 
       - name: Execute tests
         run: vendor/bin/pest

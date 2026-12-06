@@ -65,6 +65,7 @@ class MakeBadge
     public static function auto(?ProjectContext $projectContext = null, ?string $assetDirectory = null): void
     {
         $projectContext = $projectContext ?? new ProjectContext;
+        $assetDirectory = $assetDirectory ?? Config::readAssetDirectory($projectContext);
         foreach (BadgeType::cases() as $type) {
             if (! $type->hasLocalBadge()) {
                 continue;
@@ -223,7 +224,7 @@ class MakeBadge
         $badgeStyle = $badgeStyle ?? BadgeStyle::Flat;
         if (is_null($filepath)) {
             $badgeName = strtolower(str_replace(' ', '-', $this->subject));
-            $markdownDir = (new Config(null, $this->projectContext))->getMarkdownDir($this->projectContext);
+            $markdownDir = Config::readAssetDirectory($this->projectContext) ?? (new Config(null, $this->projectContext))->getMarkdownDir($this->projectContext);
             $filepath = "$markdownDir/svg/$badgeName.svg";
         }
         $renderer = $badgeStyle->render($calculator);

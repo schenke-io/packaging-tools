@@ -52,7 +52,6 @@
   },
   "suggest": {
     "kitloong/laravel-migrations-generator": "Required for generating migrations from an existing database.",
-    "spatie/laravel-db-snapshots": "Recommended replacement for the deprecated sql-cache / LoadsSeededSql speed seeding.",
     "spatie/pest-plugin-route-testing": "Smoke-test all GET routes (incl. Folio pages) in one test.",
     "pestphp/pest-plugin-browser": "Browser smoke tests (assertNoSmoke) for JS-heavy pages."
   },

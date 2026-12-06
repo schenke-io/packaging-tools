@@ -43,7 +43,7 @@ $assembler
 ```
 
 `MarkdownAssembler` takes the markdown source directory as its first argument. All `addMarkdown()` paths are relative to that directory.
-`useAssetDirectory()` selects a separate project-relative directory for `cover.png` and automatically detected local badge SVGs; it does not change Markdown fragment lookup.
+`useAssetDirectory()` selects a separate project-relative directory for `cover.png` and automatically detected local badge SVGs; it does not change Markdown fragment lookup. When it is not called, the assembler uses the `assetDirectory` key from `.packaging-tools.neon` if set, otherwise the Markdown source directory.
 
 ## Assembler methods
 
@@ -70,7 +70,7 @@ $assembler->badges()->local('My Badge', 'resources/md/svg/my-badge.svg');
 $assembler->badges()->forge(hash: 'abc', server: 1, site: 2, date: 1, label: 1);
 ```
 
-`all()` automatically includes local SVG badges from `$assetDirectory/svg/` and remote badges (version, downloads, tests, php) detected from `composer.json`. Without `useAssetDirectory()`, `$assetDirectory` defaults to the Markdown source directory. Paths passed to `local()` remain explicit and are not rewritten.
+`all()` automatically includes local SVG badges from `$assetDirectory/svg/` and remote badges (version, downloads, tests, php) detected from `composer.json`. Without `useAssetDirectory()`, `$assetDirectory` comes from the configured `assetDirectory` key, falling back to the Markdown source directory. Paths passed to `local()` remain explicit and are not rewritten.
 
 When generating local badges separately, `MakeBadge::auto()` accepts the same optional asset directory; without it, badge SVGs retain the existing Markdown source directory behavior:
 
@@ -106,6 +106,18 @@ $assembler->skills()->all();                             // all skills in resour
 $assembler->skills()->add('my-skill-name');              // specific skill
 $assembler->skillOverview();                             // summary table (name + description)
 ```
+
+The package README no longer embeds skills. The project's README generator does not call `skills()` or `skillOverview()`; guidelines are produced from a separate `Pieces\Skills` object instead:
+
+```php
+(new Skills)->all()->writeGuidelines(new ProjectContext, 'resources/boost/guidelines/core.blade.php');
+```
+
+The assembler methods remain available for consumers who want to embed skills in their own README.
+
+## Failures
+
+The project's Markdown generator script does not catch assembly exceptions. A failure therefore exits nonzero, and `composer markdown` or `composer release` fails instead of passing. Only badge-generation exceptions in `MakeBadge::auto()` are skipped; see the badges sub-skill.
 
 ## Table of Contents
 

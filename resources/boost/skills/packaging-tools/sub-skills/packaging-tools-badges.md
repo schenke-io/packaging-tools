@@ -22,13 +22,31 @@ Generate all auto-detected badges at once:
 composer pack-to badges
 ```
 
-This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files under the selected asset directory's `svg/`. Without an override, it retains the existing Markdown source directory behavior. The package's `composer badges` command uses `.github/readme/`; consumer-level `composer pack-to badges` keeps its default source directory.
+This calls `MakeBadge::auto()`, which scans for known source files (clover.xml, phpstan.neon, infection-report.json, composer.json) and writes SVG files under the resolved asset directory's `svg/`. The resolved directory is the explicit `$assetDirectory` argument if given, otherwise the `assetDirectory` key in `.packaging-tools.neon`, otherwise the Markdown source directory. The package's `composer badges` command passes `.github/readme` explicitly.
 
 Select a project-relative directory when generating badges separately:
 
 ```php
 MakeBadge::auto(assetDirectory: '.github/readme');
 ```
+
+## Asset directory
+
+The `assetDirectory` key in `.packaging-tools.neon` is a nullable, project-relative path shared by badge generation and the Markdown assembler:
+
+```neon
+assetDirectory: .github/readme
+```
+
+When the key is unset, badges are stored in the Markdown source directory as before. The generated configuration includes this key. An explicit argument or a `store()` file path always overrides it.
+
+## Composer callable
+
+The generated `badges` script entry calls `SchenkeIo\PackagingTools\Setup::badges`, a public static callable with no whitespace or parentheses, so Composer dispatches it as a PHP callable instead of running it as a shell command. It performs the same action as `composer pack-to badges`.
+
+## Skip reporting
+
+`auto()` generates each detected badge independently. If building or storing one badge throws, that badge is skipped, a line in the form `Skipped <TYPE> badge: <message>` is printed, and the remaining badges are still generated. Skipped badges do not fail the command. Badge types whose source file is not detected produce no output.
 
 ## Auto-detected badge types
 

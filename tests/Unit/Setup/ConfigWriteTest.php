@@ -2,6 +2,7 @@
 
 pest()->group('unit');
 use Illuminate\Filesystem\Filesystem;
+use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
 use SchenkeIo\PackagingTools\Setup\Config;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
 
@@ -45,3 +46,32 @@ it('handles scalar data after decoding in writeConfig', function () {
     $config->writeConfig($this->projectContext);
     expect(true)->toBeTrue();
 });
+
+it('returns null asset directory when the config file cannot be decoded', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, 'composer.json')))
+        ->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))
+        ->andReturn('invalid neon: [');
+    $projectContext = new ProjectContext($filesystem);
+
+    expect(Config::readAssetDirectory($projectContext))->toBeNull();
+});
+
+it('throws a config error when an invalid sql-cache value is written during an update', function () {
+    Config::$silent = true;
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, 'composer.json')))
+        ->andReturn(json_encode(['name' => 'test/project', 'require-dev' => ['laravel/pint' => '*']]));
+    $filesystem->shouldReceive('get')->with(Mockery::on(fn ($path) => str_ends_with($path, '.packaging-tools.neon')))
+        ->andReturn('test: pest');
+    $filesystem->shouldReceive('put')->andReturn(true);
+    $projectContext = new ProjectContext($filesystem);
+    $config = new Config(['test' => 'pest'], $projectContext);
+
+    $config->writeConfig($projectContext, ['sql-cache' => ['invalid']]);
+})->throws(PackagingToolException::class);

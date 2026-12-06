@@ -17,7 +17,7 @@ infection: false
 markdown: SchenkeIo\PackagingTools\Workbench\MakeMarkdown::run
 
 
-# null = disabled, connection:* = auto-detect, connection:table1,table2 = enabled (with connection and tables)
+# null = disabled; connection:* or connection:table1,table2 = enabled but Composer migration generation fails safely
 migrations: null
 
 
@@ -42,15 +42,15 @@ release:
 
 
 
-# null = disabled, true = default path, 'path/to/file.sql' = custom path; deprecated, scheduled for removal in v0.6.0
-sql-cache: null
-
 badges: true
 
 
 # '' = disabled, 'pest' or 'phpunit' = enabled
 test: pest
 
+
+# null = Markdown source directory, string = project-relative asset directory for cover and badges
+assetDirectory: .github/readme
 
 # Register custom tasks here
 customTasks: []

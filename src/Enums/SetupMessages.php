@@ -46,7 +46,7 @@ enum SetupMessages: string
     /**
      * @param  string  $composerJson
      */
-    case runSetupUpdateToDoChanges = "run 'composer pack-to update' to add these elements to 'composer.json':";
+    case runSetupUpdateToDoChanges = "composer.json differences (run 'composer pack-to update' to apply additions and replacements):";
 
     /**
      * @param  string  $verb
@@ -64,6 +64,8 @@ enum SetupMessages: string
      * @param  string  $parameter
      */
     case unknownParameter = "unknown parameter '%s'";
+
+    case multipleParameters = 'only one parameter is allowed: config, update, or badges';
 
     case noScriptChangesPending = 'No script changes pending.';
 
@@ -145,17 +147,7 @@ enum SetupMessages: string
      */
     case cleanedConnectionCalls = 'Cleaned connection calls from: %s';
 
-    /**
-     * @param  string  $path
-     */
-    case sqlCacheDumped = 'SQL cache dumped to %s';
-
-    case sqlCacheDeprecated = 'sql-cache is deprecated and will be removed in v0.6.0; use spatie/laravel-db-snapshots instead';
-
-    /**
-     * @param  string  $candidates
-     */
-    case sqlCacheNoDatabase = 'sql-cache: no SQLite database found (checked: %s)';
+    case sqlCacheRemoved = 'Warning: sql-cache has been removed and is ignored; remove the sql-cache configuration key, obsolete Composer script, any @sql-cache references, and LoadsSeededSql trait usage.';
 
     /**
      * @param  string  $filename

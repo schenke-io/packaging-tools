@@ -52,8 +52,3 @@ it('throws pathDetectionFailed', function () {
     $e = PackagingToolException::pathDetectionFailed('badge-type');
     expect($e->getMessage())->toBe('Could not detect path for badge type: badge-type');
 });
-
-it('throws sqliteConnectionRequired', function () {
-    $e = PackagingToolException::sqliteConnectionRequired('mysql');
-    expect($e->getMessage())->toBe('loadSeededSql() only supports SQLite connections, got: mysql');
-});

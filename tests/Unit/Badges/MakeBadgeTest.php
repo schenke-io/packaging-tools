@@ -1,6 +1,7 @@
 <?php
 
 pest()->group('unit');
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
@@ -149,6 +150,37 @@ it('stores automatically generated badges in the default or configured asset dir
     ['.github/readme', '.github/readme'],
 ]);
 
+it('uses the configured asset directory when auto runs without an explicit directory', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, '.packaging-tools.neon')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, 'clover.xml'));
+    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) {
+        if (str_ends_with($path, 'composer.json')) {
+            return json_encode(['name' => 'test/project', 'type' => 'library']);
+        }
+        if (str_ends_with($path, '.packaging-tools.neon')) {
+            return "assetDirectory: .github/readme\n";
+        }
+        if (str_ends_with($path, 'phpunit.xml')) {
+            return '<clover outputFile="clover.xml"/>';
+        }
+
+        return '<?xml version="1.0"?><coverage><project><metrics statements="100" coveredstatements="80"/></project></coverage>';
+    });
+    $storedPaths = [];
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path) use (&$storedPaths) {
+        $storedPaths[] = $path;
+    });
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    MakeBadge::auto($projectContext);
+
+    expect($storedPaths)->toBe(['/root/.github/readme/svg/coverage.svg']);
+});
+
 it('uses the GitHub README asset directory for repository badge generation', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('isDirectory')->andReturn(true);
@@ -185,6 +217,34 @@ it('uses the GitHub README asset directory for repository badge generation', fun
         ->and($messages)->toContain(SetupMessages::infoBadgeGenerated);
 });
 
+it('writes generated badges to one configured asset directory without a second badge directory', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, 'clover.xml'));
+    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) {
+        if (str_ends_with($path, 'composer.json')) {
+            return json_encode(['name' => 'test/project', 'type' => 'library']);
+        }
+        if (str_ends_with($path, 'phpunit.xml')) {
+            return '<clover outputFile="clover.xml"/>';
+        }
+
+        return '<?xml version="1.0"?><coverage><project><metrics statements="100" coveredstatements="80"/></project></coverage>';
+    });
+    $storedPaths = [];
+    $filesystem->shouldReceive('put')->once()->andReturnUsing(function ($path) use (&$storedPaths) {
+        $storedPaths[] = $path;
+    });
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    MakeBadge::auto($projectContext, '.github/readme');
+
+    expect($storedPaths)->toBe(['/root/.github/readme/svg/coverage.svg'])
+        ->and(implode("\n", $storedPaths))->not->toContain('workbench/resources/md');
+});
+
 it('auto catches exceptions', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('isDirectory')->andReturn(true);
@@ -216,6 +276,45 @@ it('auto catches exceptions', function () {
         Config::$outputHandler = null;
     }
 });
+
+it('reports missing sources and other badge failures and continues generating badges', function (Throwable $failure) {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, 'phpstan.neon'));
+    $filesystem->shouldReceive('get')->andReturnUsing(function ($path) use ($failure) {
+        if (str_ends_with($path, 'composer.json')) {
+            return json_encode(['name' => 'test/project', 'type' => 'library']);
+        }
+        if (str_ends_with($path, 'phpunit.xml')) {
+            return '<clover outputFile="missing-clover.xml"/>';
+        }
+        if (str_ends_with($path, 'missing-clover.xml')) {
+            throw $failure;
+        }
+
+        return "parameters:\n    level: 5";
+    });
+    $filesystem->shouldReceive('put')->once();
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $messages = [];
+    Config::$outputHandler = function (SetupMessages $message, mixed ...$args) use (&$messages): void {
+        $messages[] = $message->format(...$args);
+    };
+
+    try {
+        MakeBadge::auto($projectContext);
+    } finally {
+        Config::$outputHandler = null;
+    }
+
+    expect($messages)->toContain('Skipped Coverage badge: '.$failure->getMessage())
+        ->and(implode("\n", $messages))->toContain('PHPStan badge: 5');
+})->with([
+    new FileNotFoundException('missing clover source'),
+    new Error('badge generation error'),
+]);
 
 it('can make badges without providing project context', function () {
     /*

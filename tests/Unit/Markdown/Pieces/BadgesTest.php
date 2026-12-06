@@ -112,6 +112,24 @@ it('renders generated local badges from the default or configured asset director
     ['.github/readme', '.github/readme'],
 ]);
 
+it('links generated local badges into the configured asset directory only', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        || str_ends_with($path, 'phpunit.xml')
+        || str_ends_with($path, '.github/readme/svg/coverage.svg'));
+    $filesystem->shouldReceive('get')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json')
+        ? json_encode(['name' => 'test/project', 'type' => 'library'])
+        : '<clover outputFile="clover.xml"/>');
+
+    $projectContext = new ProjectContext($filesystem, '/root');
+    $content = (new Badges)->all()->getContent($projectContext, 'workbench/resources/md', '.github/readme');
+
+    expect($content)->toContain('[![Coverage](.github/readme/svg/coverage.svg)](.github/readme/svg/coverage.svg)')
+        ->and($content)->not->toContain('workbench/resources/md');
+});
+
 it('does not duplicate automated badges if manually added', function () {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('exists')->andReturn(true);

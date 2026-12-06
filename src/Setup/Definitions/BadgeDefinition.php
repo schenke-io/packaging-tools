@@ -53,7 +53,7 @@ class BadgeDefinition extends BaseDefinition
      */
     protected function getCommands(Config $config): string|array
     {
-        return ['SchenkeIo\\PackagingTools\\Setup\\Config::doConfiguration(null, ["badges"])'];
+        return ['SchenkeIo\\PackagingTools\\Setup::badges'];
     }
 
     /**

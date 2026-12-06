@@ -200,6 +200,7 @@ it('renders autoHeader covers from the default or configured asset directory', f
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('exists')->with('/root/composer.json')->once()->andReturn(true);
     $filesystem->shouldReceive('get')->with('/root/composer.json')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('exists')->with('/root/.packaging-tools.neon')->andReturn(false);
     $filesystem->shouldReceive('exists')->with('/root/'.$expectedDirectory.'/cover.png')->once()->andReturn(true);
     $filesystem->shouldReceive('isDirectory')->andReturn(true);
     $projectContext = new ProjectContext($filesystem, '/root');
@@ -216,6 +217,23 @@ it('renders autoHeader covers from the default or configured asset directory', f
     [null, 'workbench/resources/md'],
     ['.github/readme', '.github/readme'],
 ]);
+
+it('renders autoHeader covers from the configured asset directory when no directory is selected', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->with('/root/composer.json')->andReturn(true);
+    $filesystem->shouldReceive('get')->with('/root/composer.json')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('exists')->with('/root/.packaging-tools.neon')->andReturn(true);
+    $filesystem->shouldReceive('get')->with('/root/.packaging-tools.neon')->andReturn("assetDirectory: .github/readme\n");
+    $filesystem->shouldReceive('exists')->with('/root/.github/readme/cover.png')->once()->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('workbench/resources/md', $projectContext);
+    $assembler->autoHeader();
+
+    $blocks = (new ReflectionClass($assembler))->getProperty('blocks')->getValue($assembler);
+    expect($blocks)->toContain('<img src=".github/readme/cover.png" alt="cover" />');
+});
 
 it('keeps Markdown fragment lookup in the source directory when assets are relocated', function () {
     $filesystem = Mockery::mock(Filesystem::class);
@@ -301,6 +319,33 @@ it('supports the requested fluent chain from an attached Markdown piece', functi
             ->classes()
             ->all()
             ->writeMarkdown('README.md');
+    } finally {
+        ob_end_clean();
+    }
+
+    expect(true)->toBeTrue();
+});
+
+it('resolves a second badges block that is not extracted as the header badges', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('files')->andReturn([]);
+    $filesystem->shouldReceive('exists')->andReturnUsing(fn ($path) => str_ends_with($path, 'composer.json'));
+    $filesystem->shouldReceive('get')->andReturn(json_encode(['name' => 'test/project']));
+    $filesystem->shouldReceive('put')->once()->with('/root/README.md', Mockery::on(function ($content) {
+        return str_contains($content, '[![Alpha](img/alpha.svg)](img/alpha.svg)') &&
+            str_contains($content, '[![Beta](img/beta.svg)](img/beta.svg)') &&
+            strpos($content, 'Alpha') < strpos($content, 'Beta');
+    }));
+    $projectContext = new ProjectContext($filesystem, '/root');
+
+    $assembler = new MarkdownAssembler('docs', $projectContext);
+    $assembler->badges()->local('Alpha', 'img/alpha.svg');
+    $assembler->addText('# Middle');
+    $assembler->badges()->local('Beta', 'img/beta.svg');
+    ob_start();
+    try {
+        $assembler->writeMarkdown('README.md');
     } finally {
         ob_end_clean();
     }

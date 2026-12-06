@@ -12,7 +12,7 @@ use SchenkeIo\PackagingTools\Exceptions\PackagingToolException;
  *
  * Main Responsibilities:
  * - Environment Detection: Identifies project root, source directory, and Laravel status.
- * - Configuration Management: Reads and parses composer.json and .env files.
+ * - Configuration Management: Reads and parses composer.json.
  * - Path Resolution: Provides helpers for absolute and relative path generation for project components.
  * - Process Execution: Wrapper for running shell commands within the project context.
  *
@@ -45,47 +45,6 @@ class ProjectContext
      * @var array<string, mixed>
      */
     public array $composerJson = [];
-
-    /**
-     * Retrieves an environment variable from the project's .env file.
-     *
-     * It handles various quoting styles and trailing comments.
-     * Returns the default value if the key is not found or the .env file is missing.
-     *
-     * @param  string  $key  The environment variable key.
-     * @param  mixed  $default  The default value to return if not found.
-     * @return mixed The parsed value or the default.
-     */
-    public function getEnv(string $key, mixed $default = null): mixed
-    {
-        $envFile = $this->fullPath('.env');
-        if ($this->filesystem->exists($envFile)) {
-            $content = $this->filesystem->get($envFile);
-            if (preg_match("/^{$key}=\s*(.*)$/m", $content, $matches)) {
-                $value = trim($matches[1]);
-                if ($value === '') {
-                    return '';
-                }
-                // Handle double quotes
-                if ($value[0] === '"') {
-                    if (preg_match('/^"([^"]*)"/', $value, $quotedMatches)) {
-                        return $quotedMatches[1];
-                    }
-                }
-                // Handle single quotes
-                if ($value[0] === "'") {
-                    if (preg_match("/^'([^']*)'/", $value, $quotedMatches)) {
-                        return $quotedMatches[1];
-                    }
-                }
-
-                // Handle unquoted value with potential trailing comment
-                return trim(explode('#', $value, 2)[0]);
-            }
-        }
-
-        return $default;
-    }
 
     /**
      * Initializes the project context by detecting the root and reading composer.json.

@@ -12,7 +12,6 @@ use SchenkeIo\PackagingTools\Setup\Definitions\MigrationsDefinition;
 use SchenkeIo\PackagingTools\Setup\Definitions\PintDefinition;
 use SchenkeIo\PackagingTools\Setup\Definitions\QuickDefinition;
 use SchenkeIo\PackagingTools\Setup\Definitions\ReleaseDefinition;
-use SchenkeIo\PackagingTools\Setup\Definitions\SqlCacheDefinition;
 use SchenkeIo\PackagingTools\Setup\Definitions\TestDefinition;
 
 /**
@@ -55,7 +54,6 @@ class TaskRegistry
             $this->registerTask('pint', new PintDefinition);
             $this->registerTask('quick', new QuickDefinition);
             $this->registerTask('release', new ReleaseDefinition);
-            $this->registerTask('sql-cache', new SqlCacheDefinition);
             $this->registerTask('test', new TestDefinition);
         }
     }

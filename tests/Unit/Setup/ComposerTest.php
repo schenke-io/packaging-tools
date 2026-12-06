@@ -161,6 +161,29 @@ it('identifies discrepancies in existing scripts', function () {
         ->and($pending['test']['status'])->toBe('discrepancy');
 });
 
+it('compares managed strings and arrays strictly and ignores disabled or unrelated scripts', function () {
+    $filesystem = Mockery::mock(Filesystem::class);
+    $filesystem->shouldReceive('exists')->andReturn(true);
+    $filesystem->shouldReceive('isDirectory')->andReturn(true);
+    $filesystem->shouldReceive('get')->andReturn(json_encode([
+        'name' => 'test/project',
+        'scripts' => [
+            'test' => ['vendor/bin/phpunit'],
+            'badges' => 'SchenkeIo\\PackagingTools\\Setup::badges',
+            'pint' => 'custom pint',
+            'unrelated' => 'custom',
+        ],
+    ]));
+    $context = new ProjectContext($filesystem);
+    $composer = new Composer($context);
+    $pending = $composer->getPendingScripts(new Config(['test' => 'phpunit', 'badges' => true, 'pint' => false], $context));
+
+    expect($pending['test'])->toBe(['expected' => 'vendor/bin/phpunit', 'status' => 'discrepancy'])
+        ->and($pending['badges'])->toBe(['expected' => ['SchenkeIo\\PackagingTools\\Setup::badges'], 'status' => 'discrepancy'])
+        ->and($pending)->not->toHaveKey('pint')
+        ->and($pending)->not->toHaveKey('unrelated');
+});
+
 it('identifies missing or empty scripts as missing', function ($currentValue) {
     $filesystem = Mockery::mock(Filesystem::class);
     $filesystem->shouldReceive('exists')->andReturn(true);

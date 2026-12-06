@@ -2,6 +2,7 @@
 
 pest()->group('unit');
 use Nette\Schema\Schema;
+use SchenkeIo\PackagingTools\Setup;
 use SchenkeIo\PackagingTools\Setup\Config;
 use SchenkeIo\PackagingTools\Setup\Definitions\BadgeDefinition;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
@@ -23,11 +24,17 @@ describe('commands', function () {
         expect($definition->commands($config))->toBeArray()->toBeEmpty();
     });
 
-    test('returns doConfiguration badges command if enabled', function () {
+    test('returns a public static Composer callable if enabled', function () {
         $definition = new BadgeDefinition;
         $config = new Config(['badges' => true], new ProjectContext);
-        expect($definition->commands($config))->toBeArray();
-        expect($definition->commands($config))->toContain('SchenkeIo\\PackagingTools\\Setup\\Config::doConfiguration(null, ["badges"])');
+        $commands = $definition->commands($config);
+
+        expect($commands)->toBe([Setup::class.'::badges']);
+        expect($commands[0])->not->toMatch('/[\s()]/');
+        expect(is_callable($commands[0]))->toBeTrue();
+        $method = new ReflectionMethod(Setup::class, 'badges');
+        expect($method->isPublic())->toBeTrue()
+            ->and($method->isStatic())->toBeTrue();
     });
 });
 

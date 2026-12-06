@@ -26,6 +26,11 @@ class Setup
 {
     public static function handle(mixed $event = null): void
     {
-        Config::doConfiguration();
+        Config::doConfiguration(null, is_object($event) && method_exists($event, 'getArguments') ? $event->getArguments() : null);
+    }
+
+    public static function badges(mixed $event = null): void
+    {
+        Config::doConfiguration(null, ['badges']);
     }
 }

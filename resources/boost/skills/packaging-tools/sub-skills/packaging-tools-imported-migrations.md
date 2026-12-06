@@ -35,7 +35,7 @@ Format: `connection:tables` — `*` selects automatic table detection for the se
 Examples:
 - `mysql:*` — enable the fail-closed Composer script; the trait path uses the `mysql` connection and detects tables
 - `sqlite:users,posts` — enable the fail-closed Composer script; the trait path uses only those tables
-- `null` — disable the generated Composer script
+- `null` — disable the generated Composer script; the trait still runs, using the default connection, detected model tables and the system tables
 
 ## Process
 
@@ -45,7 +45,12 @@ Examples:
 
 ## Workbench support
 
-For trait-based generation, if `workbench/database/migrations` exists, it is used as the output path instead of `database/migrations`. The separate `GeneratesPackageMigrations` trait can still be used inside an Artisan command; unlike the generated Composer script, it clears the configured migration directory before calling the generator and cleaning generated files. Review and back up those migrations before using the trait.
+For trait-based generation, if `workbench/database/migrations` exists, it is used as the output path instead of `database/migrations`. The separate `GeneratesPackageMigrations` trait can still be used inside an Artisan command; unlike the generated Composer script, it clears the configured migration directory before calling the generator and cleaning generated files. Review and back up those migrations before using the trait. The trait behaves as follows:
+
+- It clears the configured migration directory before generating, removing the previous generated files.
+- It ignores the result of the generator call: a failed `migrate:generate` does not raise an error or stop the run, so check the command output and the generated files yourself.
+- After cleaning, the generated migration files are set to read-only (`0444`).
+- The table list always includes Laravel system tables (for example `migrations`, `jobs`, `batches`), merged with the configured or detected model tables.
 
 ## Using the trait in an Artisan command
 

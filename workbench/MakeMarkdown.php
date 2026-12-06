@@ -4,9 +4,9 @@ namespace SchenkeIo\PackagingTools\Workbench;
 
 require_once __DIR__.'/../vendor/autoload.php'; // important
 
-use Exception;
 use SchenkeIo\PackagingTools\Badges\MakeBadge;
 use SchenkeIo\PackagingTools\Markdown\MarkdownAssembler;
+use SchenkeIo\PackagingTools\Markdown\Pieces\Skills;
 use SchenkeIo\PackagingTools\Setup\Config;
 use SchenkeIo\PackagingTools\Setup\ProjectContext;
 use SchenkeIo\PackagingTools\Setup\TaskRegistry;
@@ -25,39 +25,33 @@ class MakeMarkdown
 
     public static function run(mixed $event = null): void
     {
-        try {
-            $markdownAssembler = new MarkdownAssembler('workbench/resources/md');
-            $markdownAssembler->useAssetDirectory('.github/readme');
-            $markdownAssembler->autoHeader('Packaging Tools');
+        MakeBadge::auto(null, '.github/readme');
 
-            $markdownAssembler->addMarkdown('header.md');
+        $markdownAssembler = new MarkdownAssembler('workbench/resources/md');
+        $markdownAssembler->useAssetDirectory('.github/readme');
+        $markdownAssembler->autoHeader('Packaging Tools');
 
-            $markdownAssembler->toc();
-            $markdownAssembler->skillOverview();
+        $markdownAssembler->addMarkdown('header.md');
 
-            $skills = $markdownAssembler->skills()->all();
-            $skills->writeGuidelines(new ProjectContext, 'resources/boost/guidelines/core.blade.php');
+        $markdownAssembler->toc();
 
-            $table[] = ['key', 'description'];
-            $taskRegistry = new TaskRegistry;
-            foreach ($taskRegistry->getAllTasks() as $name => $task) {
-                $table[] = [$name, $task->explainConfig()];
-            }
-            $markdownAssembler->tables()->fromArray($table);
+        (new Skills)->all()->writeGuidelines(new ProjectContext, 'resources/boost/guidelines/core.blade.php');
 
-            $markdownAssembler->classes()
-                ->add(MarkdownAssembler::class)
-                ->add(MakeBadge::class)
-                ->add(Config::class);
-
-            $markdownAssembler->writeMarkdown('README.md');
-
-            MakeBadge::auto(null, '.github/readme');
-
-            echo "Markdown and badge generation completed successfully.\n";
-        } catch (Exception $e) {
-            echo sprintf("ERROR: %s  (%s %d)\n", $e->getMessage(), $e->getFile(), $e->getLine());
+        $table[] = ['key', 'description'];
+        $taskRegistry = new TaskRegistry;
+        foreach ($taskRegistry->getAllTasks() as $name => $task) {
+            $table[] = [$name, $task->explainConfig()];
         }
+        $markdownAssembler->tables()->fromArray($table);
+
+        $markdownAssembler->classes()
+            ->add(MarkdownAssembler::class)
+            ->add(MakeBadge::class)
+            ->add(Config::class);
+
+        $markdownAssembler->writeMarkdown('README.md');
+
+        echo "Markdown and badge generation completed successfully.\n";
 
     }
 }

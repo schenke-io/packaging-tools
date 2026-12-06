@@ -94,12 +94,12 @@ class Config
 
         $this->configFound = $configFound;
 
-        if (is_array($data)) {
-            $data = $this->syncToolsWithComposer($data, $projectContext);
-        }
-
         $processor = new Processor;
         try {
+            if (is_array($data)) {
+                $data = $this->withoutSqlCache($data, true);
+                $data = $this->syncToolsWithComposer($data, $projectContext);
+            }
             $this->config = $processor->process($this->getSchema(), $data);
         } catch (ValidationException $e) {
             $message = $e->getMessage();
@@ -123,6 +123,41 @@ class Config
         }
 
         return 'resources/md';
+    }
+
+    /**
+     * returns the configured project-relative asset directory or null if not set
+     */
+    public function getConfiguredAssetDirectory(): ?string
+    {
+        return self::normalizeAssetDirectory($this->config->assetDirectory ?? null);
+    }
+
+    /**
+     * reads the configured asset directory from the configuration file without validating the whole file
+     */
+    public static function readAssetDirectory(ProjectContext $projectContext): ?string
+    {
+        $configPath = $projectContext->fullPath(self::CONFIG_BASE);
+        if (! $projectContext->filesystem->exists($configPath)) {
+            return null;
+        }
+        try {
+            $data = Neon::decode($projectContext->filesystem->get($configPath));
+        } catch (\Exception $e) {
+            return null;
+        }
+
+        return self::normalizeAssetDirectory(is_array($data) ? ($data['assetDirectory'] ?? null) : null);
+    }
+
+    private static function normalizeAssetDirectory(mixed $assetDirectory): ?string
+    {
+        if (! is_string($assetDirectory) || trim($assetDirectory, '/') === '') {
+            return null;
+        }
+
+        return trim($assetDirectory, '/');
     }
 
     /**
@@ -155,9 +190,21 @@ class Config
      */
     public static function doConfiguration(?ProjectContext $projectContext = null, ?array $parameters = null): void
     {
+        $parameters = array_values($parameters ?? array_slice($_SERVER['argv'] ?? [], 2));
+        $validatedParameters = [];
+        foreach ($parameters as $parameter) {
+            if (! in_array($parameter, ['config', 'update', 'badges'], true)) {
+                throw new PackagingToolException(SetupMessages::unknownParameter->format($parameter));
+            }
+            $validatedParameters[] = $parameter;
+        }
+        if (count($parameters) > 1) {
+            throw new PackagingToolException(SetupMessages::multipleParameters->value);
+        }
+
         $projectContext = $projectContext ?? new ProjectContext;
         // create config instance and run update
-        (new self(null, $projectContext))->updateComposerJson($projectContext, $parameters);
+        (new self(null, $projectContext))->updateComposerJson($projectContext, $validatedParameters);
     }
 
     /**
@@ -197,14 +244,11 @@ class Config
     /**
      * orchestrates the update of composer.json based on current config
      *
-     * @param  array<int, string>|null  $parameters
+     * @param  array<int, 'config'|'update'|'badges'>  $parameters
      */
-    protected function updateComposerJson(ProjectContext $projectContext, ?array $parameters = null): void
+    protected function updateComposerJson(ProjectContext $projectContext, array $parameters): void
     {
         $composer = new Composer($projectContext);
-        if (is_null($parameters)) {
-            $parameters = array_slice($_SERVER['argv'], 2);
-        }
 
         if (empty($parameters)) {
             $c2pDeltas = $this->getC2pDeltas();
@@ -214,32 +258,30 @@ class Config
                 foreach ($c2pDeltas as $key => $value) {
                     self::output(SetupMessages::listKeyAndValue, $key, json_encode($value));
                 }
-
-                return;
             }
 
             $pendingScripts = $composer->getPendingScripts($this);
             $pendingPackages = $composer->getPendingPackages($this);
 
-            $toUpdateScripts = array_filter($pendingScripts, fn ($info) => $info['status'] === 'missing');
-
-            if (empty($c2pDeltas) && empty($toUpdateScripts) && empty($pendingPackages)) {
+            if ($this->configFound && empty($c2pDeltas) && empty($pendingScripts) && empty($pendingPackages)) {
                 self::output(SetupMessages::everythingUpToDate);
 
                 return;
             }
 
-            if (! empty($c2pDeltas)) {
+            if ($this->configFound && ! empty($c2pDeltas)) {
                 self::output(SetupMessages::runSetupConfigToDoChanges, self::CONFIG_BASE);
                 foreach ($c2pDeltas as $key => $value) {
                     self::output(SetupMessages::listKeyAndValue, $key, json_encode($value));
                 }
             }
 
-            if (! empty($toUpdateScripts) || ! empty($pendingPackages)) {
+            if (! empty($pendingScripts) || ! empty($pendingPackages)) {
                 self::output(SetupMessages::runSetupUpdateToDoChanges);
-                foreach ($toUpdateScripts as $name => $info) {
-                    self::output(SetupMessages::listVerbScript, 'add', $name);
+                foreach ($pendingScripts as $name => $info) {
+                    $preserve = $name === 'migrations' && array_key_exists($name, $composer->composer['scripts'] ?? []);
+                    $verb = $preserve ? 'preserve differing' : ($info['status'] === 'missing' ? 'add' : 'replace');
+                    self::output(SetupMessages::listVerbScript, $verb, $name);
                 }
                 foreach ($pendingPackages as $name => $info) {
                     self::output(SetupMessages::listAddPackageForTask, $name, $info['task']);
@@ -249,17 +291,11 @@ class Config
             return;
         }
 
-        foreach ($parameters as $parameter) {
-            match ($parameter) {
-                'config' => $this->writeConfig($projectContext),
-                'badges' => MakeBadge::auto($projectContext),
-                'update' => $this->runUpdate($composer),
-                default => self::output(SetupMessages::unknownParameter, $parameter),
-            };
-            if ($parameter !== 'config') {
-                return;
-            }
-        }
+        match ($parameters[0]) {
+            'config' => $this->writeConfig($projectContext),
+            'badges' => MakeBadge::auto($projectContext),
+            'update' => $this->runUpdate($composer),
+        };
     }
 
     protected function runUpdate(Composer $composer): void
@@ -271,7 +307,11 @@ class Config
     protected function applyScripts(Composer $composer): void
     {
         $pending = $composer->getPendingScripts($this);
-        $toUpdate = array_filter($pending, fn ($info) => $info['status'] === 'missing');
+        $toUpdate = array_filter(
+            $pending,
+            fn ($info, $name) => $name !== 'migrations' || ! array_key_exists($name, $composer->composer['scripts'] ?? []),
+            ARRAY_FILTER_USE_BOTH
+        );
         if (empty($toUpdate)) {
             self::output(SetupMessages::noScriptChangesPending);
 
@@ -279,7 +319,7 @@ class Config
         }
         foreach ($toUpdate as $name => $info) {
             $composer->composer['scripts'][$name] = $info['expected'];
-            self::output(SetupMessages::scriptVerbName, 'added', $name);
+            self::output(SetupMessages::scriptVerbName, $info['status'] === 'missing' ? 'added' : 'replaced', $name);
         }
         $composer->save();
         self::output(SetupMessages::composerJsonUpdated);
@@ -362,6 +402,12 @@ class Config
             $data = array_merge($data, $deltas);
         }
 
+        try {
+            $data = $this->withoutSqlCache($data, false);
+        } catch (ValidationException $e) {
+            throw PackagingToolException::configError(self::CONFIG_BASE, $e->getMessage());
+        }
+
         $processor = new Processor;
         // generate configuration from schema
         $processed = $processor->process($this->getSchema(), $data);
@@ -393,6 +439,10 @@ class Config
             $lines[] = '';
         }
 
+        $lines[] = '# null = Markdown source directory, string = project-relative asset directory for cover and badges';
+        $lines[] = Neon::encode(['assetDirectory' => $processedConfig->assetDirectory], true);
+        $lines[] = '';
+
         $lines[] = '# Register custom tasks here';
         $lines[] = Neon::encode(['customTasks' => $processedConfig->customTasks], true);
 
@@ -411,8 +461,30 @@ class Config
         }
         // include customTasks mapping in the schema
         $keys['customTasks'] = Expect::arrayOf(Expect::string(), Expect::string());
+        // optional project-relative directory for cover image and generated badges
+        $keys['assetDirectory'] = Expect::string()->nullable();
 
         return Expect::structure($keys);
+    }
+
+    /**
+     * @param  array<string,mixed>  $data
+     * @return array<string,mixed>
+     */
+    private function withoutSqlCache(array $data, bool $warn): array
+    {
+        if (array_key_exists('sql-cache', $data)) {
+            if ($warn) {
+                self::output(SetupMessages::sqlCacheRemoved);
+            }
+            (new Processor)->process(
+                Expect::structure(['sql-cache' => Expect::anyOf(Expect::null(), Expect::bool(), Expect::string())]),
+                ['sql-cache' => $data['sql-cache']]
+            );
+            unset($data['sql-cache']);
+        }
+
+        return $data;
     }
 
     /**

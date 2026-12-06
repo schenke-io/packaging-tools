@@ -333,7 +333,7 @@ EOM
 
     private function getAssetDirectory(): string
     {
-        return $this->assetDirectory ?? $this->markdownSourceDir;
+        return $this->assetDirectory ?? Config::readAssetDirectory($this->projectContext) ?? $this->markdownSourceDir;
     }
 
     /**
